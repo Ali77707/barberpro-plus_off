@@ -1,0 +1,65 @@
+@model PagedResult<AppointmentDto>
+@{
+    ViewData["Title"] = "Записи на приём";
+    ViewData["ReadOnly"] = true;
+    var q = (AppointmentListQuery)ViewBag.Query;
+}
+<form accept-charset="utf-8" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="search" value="@q.Search" class="form-control" placeholder="Клиент или услуга" style="width: 260px" />
+    <select name="status" class="form-select w-auto" onchange="this.form.submit()" aria-label="Статус">
+        <option value="">Все статусы</option>
+        @foreach (var (key, label) in Labels.AppointmentStatuses)
+        {
+            <option value="@key" selected="@(q.Status == key)">@label</option>
+        }
+    </select>
+    <select name="source" class="form-select w-auto" onchange="this.form.submit()" aria-label="Источник">
+        <option value="">Все источники</option>
+        @foreach (var (key, label) in Labels.AppointmentSources)
+        {
+            <option value="@key" selected="@(q.Source == key)">@label</option>
+        }
+    </select>
+    <button class="btn btn-outline-secondary" aria-label="Найти"><i class="bi bi-search"></i></button>
+</form>
+<div class="card">
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+            <th>@Html.SortHeader("slot", "Время записи")</th>
+            <th>Клиент</th>
+            <th>Услуга</th>
+            <th>Барбер</th>
+            <th>Источник</th>
+            <th>@Html.SortHeader("status", "Статус")</th>
+            <th>Визит</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var c in Model.Items)
+        {
+            <tr>
+                <td class="text-nowrap">@HtmlHelpers.Time(c.SlotStart)<div class="small text-muted">до @c.SlotEnd.ToString("HH:mm")</div></td>
+                <td>@c.ClientName<div class="small text-muted">@c.Phone</div></td>
+                <td>@c.ServiceName<div class="small text-muted">@c.DurationMinutes мин · @HtmlHelpers.Money(c.Price)</div></td>
+                <td>@(c.Barber ?? "—")</td>
+                <td>@Labels.Of(Labels.AppointmentSources, c.Source)</td>
+                <td>@Labels.Of(Labels.AppointmentStatuses, c.Status)</td>
+                <td>
+                    @if (c.VisitId != null)
+                    {
+                        <a asp-controller="Visits" asp-action="Details" asp-route-id="@c.VisitId">открыть</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted py-3">Записей нет</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    <partial name="_Pager" model="new PagerModel(Model.Page, Model.Size, Model.Total)" />
+</div>

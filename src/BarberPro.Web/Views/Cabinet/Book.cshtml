@@ -1,0 +1,8 @@
+@model BarberPro.Web.Models.BookPage
+@{
+    ViewData["Title"] = "Запись на приём";
+}
+<partial name="_BookForm" model="Model" view-data="ViewData" />
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

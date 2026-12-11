@@ -1,0 +1,81 @@
+@model BarberPro.Web.Models.BookPage
+@* Запись на приём. Клиент записывает себя, администратор приёмной — выбранного клиента
+   (у администратора приёмной ещё есть источник записи). *@
+@{
+    var staff = Model.Client != null;
+    var slot = Model.Form.SlotStart;
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-3 p-md-4">
+            <h2 class="h5 mb-3"><i class="bi bi-calendar-plus"></i> Запись на приём</h2>
+            <form accept-charset="utf-8" asp-action="Book" asp-route-clientId="@Model.Client?.ClientId" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <div class="mb-3">
+                    <label asp-for="Form.ServiceId" class="form-label">Услуга</label>
+                    <select asp-for="Form.ServiceId" class="form-select">
+                        <option value="0">— выберите услугу —</option>
+                        @foreach (var g in ServiceGroups.All)
+                        {
+                            var items = Model.Services.Where(s => s.Category == g).ToList();
+                            if (items.Count > 0)
+                            {
+                                <optgroup label="@g">
+                                    @foreach (var s in items)
+                                    {
+                                        <option value="@s.ServiceId">@s.Name — @HtmlHelpers.Price(s.Price), @HtmlHelpers.Duration(s.DurationMinutes)</option>
+                                    }
+                                </optgroup>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="Form.ServiceId" class="text-danger small"></span>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="Form.BarberId" class="form-label">Барбер</label>
+                        <select asp-for="Form.BarberId" class="form-select">
+                            <option value="">Любой свободный</option>
+                            @foreach (var b in Model.Barbers)
+                            {
+                                <option value="@b.UserId">@b.FullName</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Form.BarberId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Form.SlotStart" class="form-label">Дата и время (по Москве)</label>
+                        <input asp-for="Form.SlotStart" type="datetime-local" step="900" class="form-control"
+                               value="@(slot is { } s ? HtmlHelpers.LocalInput(s) : "")" />
+                        <span asp-validation-for="Form.SlotStart" class="text-danger small"></span>
+                    </div>
+                    @if (staff)
+                    {
+                        <div class="col-sm-6">
+                            <label asp-for="Form.Source" class="form-label">Источник записи</label>
+                            <select asp-for="Form.Source" class="form-select"
+                                    asp-items="@(new SelectList(Labels.AppointmentSources, "Key", "Value"))"></select>
+                            <span asp-validation-for="Form.Source" class="text-danger small"></span>
+                        </div>
+                    }
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Form.ClientWishes" class="form-label">Пожелания <span class="text-muted">(необязательно)</span></label>
+                    <textarea asp-for="Form.ClientWishes" class="form-control" rows="3"
+                              placeholder="Например: без пробора, бороду подровнять"></textarea>
+                    <span asp-validation-for="Form.ClientWishes" class="text-danger small"></span>
+                </div>
+                <button class="btn btn-primary"><i class="bi bi-check2"></i> Записать</button>
+                <a asp-action="Index" class="btn btn-link">Назад</a>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 p-md-4">
+            <h2 class="h5 mb-3"><i class="bi bi-info-circle"></i> Как это работает</h2>
+            <p class="small text-muted mb-2">Длительность визита берётся из справочника услуг. Если выбрать «Любой свободный», администратор подберёт барбера сам.</p>
+            <p class="small text-muted mb-2">Запись, сделанная клиентом, получает статус «Записан» и ждёт подтверждения. Администратор приёмной подтверждает её по телефону.</p>
+            <p class="small text-muted mb-0">Отменить запись можно в разделе «Записи» не позднее чем за час до визита.</p>
+        </div>
+    </div>
+</div>

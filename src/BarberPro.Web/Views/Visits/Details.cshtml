@@ -1,0 +1,5 @@
+@model BarberPro.Web.Models.VisitPage
+@{
+    ViewData["Title"] = "Визит " + Model.Visit.Header.VisitNumber;
+}
+<partial name="_VisitCard" model="Model" />

@@ -1,0 +1,143 @@
+@model VisitDetailsDto
+@{
+    var h = Model.Header;
+    var c = Model.Appointment;
+    ViewData["Title"] = "Визит " + h.VisitNumber;
+    ViewData["ReadOnly"] = true;
+}
+<div class="mb-3"><a asp-action="Index"><i class="bi bi-arrow-left"></i> Все визиты</a></div>
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h2 class="h6">Визит</h2>
+            <dl class="row mb-0 small">
+                <dt class="col-5">Статус</dt><dd class="col-7"><partial name="_StatusBadge" model="h.Status" /></dd>
+                <dt class="col-5">Клиент</dt><dd class="col-7">@h.Client <span class="text-muted">(@h.Phone)</span></dd>
+                <dt class="col-5">Барбер</dt><dd class="col-7">@(h.Barber ?? "не назначен")</dd>
+                <dt class="col-5">Администратор приёмной</dt><dd class="col-7">@h.Receptionist</dd>
+                <dt class="col-5">Услуги</dt><dd class="col-7">@h.ServicesSummary</dd>
+                <dt class="col-5">Открыт / закрыт</dt><dd class="col-7">@HtmlHelpers.Time(h.OpenedAt) / @HtmlHelpers.Time(h.ClosedAt)</dd>
+                <dt class="col-5">Сумма</dt><dd class="col-7 fw-semibold">@HtmlHelpers.Money(h.TotalAmount)</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h2 class="h6">Запись</h2>
+            @if (c != null)
+            {
+                <dl class="row mb-0 small">
+                    <dt class="col-5">Услуга</dt><dd class="col-7">@c.ServiceName</dd>
+                    <dt class="col-5">Слот</dt><dd class="col-7">@HtmlHelpers.Time(c.SlotStart) – @c.SlotEnd.ToString("HH:mm")</dd>
+                    <dt class="col-5">Источник</dt><dd class="col-7">@Labels.Of(Labels.AppointmentSources, c.Source)</dd>
+                    <dt class="col-5">Статус записи</dt><dd class="col-7">@Labels.Of(Labels.AppointmentStatuses, c.Status)</dd>
+                    <dt class="col-5">Пожелания</dt><dd class="col-7">@(string.IsNullOrWhiteSpace(c.ClientWishes) ? "—" : c.ClientWishes)</dd>
+                </dl>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Визит открыт без предварительной записи.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <h2 class="h6 p-3 mb-0">Услуги</h2>
+    <div class="table-responsive">
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Услуга</th><th class="text-end">Кол-во</th><th class="text-end">Цена</th><th class="text-end">Скидка</th><th class="text-end">Итого</th><th>Статус</th></tr></thead>
+        <tbody>
+        @foreach (var s in Model.Services)
+        {
+            <tr>
+                <td>@s.ServiceName</td>
+                <td class="text-end">@HtmlHelpers.Num(s.Quantity)</td>
+                <td class="text-end">@HtmlHelpers.Money(s.Price)</td>
+                <td class="text-end">@HtmlHelpers.Num(s.DiscountPercent)%</td>
+                <td class="text-end">@HtmlHelpers.Money(s.Total)</td>
+                <td>@Labels.Of(Labels.VisitServiceStatuses, s.Status)</td>
+            </tr>
+        }
+        @if (Model.Services.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">Услуг нет</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <h2 class="h6 p-3 mb-0">Товары</h2>
+    <div class="table-responsive">
+    <table class="table table-sm mb-0">
+        <thead><tr><th>Артикул</th><th>Товар</th><th class="text-end">Кол-во</th><th class="text-end">Цена</th><th class="text-end">Итого</th><th>Статус</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Products)
+        {
+            <tr>
+                <td class="font-monospace">@p.Article</td>
+                <td>@p.ProductName</td>
+                <td class="text-end">@HtmlHelpers.Num(p.Quantity)</td>
+                <td class="text-end">@HtmlHelpers.Money(p.Price)</td>
+                <td class="text-end">@HtmlHelpers.Money(p.Total)</td>
+                <td>@Labels.Of(Labels.VisitProductStatuses, p.Status)</td>
+            </tr>
+        }
+        @if (Model.Products.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">Товаров нет</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <h2 class="h6 p-3 mb-0">Счета</h2>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Номер</th><th class="text-end">Сумма</th><th class="text-end">Долг</th><th>Статус</th></tr></thead>
+                <tbody>
+                @foreach (var i in Model.Invoices)
+                {
+                    <tr>
+                        <td>@i.InvoiceNumber</td>
+                        <td class="text-end">@HtmlHelpers.Money(i.Amount)</td>
+                        <td class="text-end">@HtmlHelpers.Money(i.Debt)</td>
+                        <td><partial name="_StatusBadge" model="i.Status" /></td>
+                    </tr>
+                }
+                @if (Model.Invoices.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted">Счёт ещё не выставлен</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <h2 class="h6 p-3 mb-0">Отзывы</h2>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Оценка</th><th>Комментарий</th><th>Статус</th></tr></thead>
+                <tbody>
+                @foreach (var r in Model.Reviews)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.Rating <i class="bi bi-star-fill text-warning"></i></td>
+                        <td class="small">@r.Comment</td>
+                        <td>@Labels.Of(Labels.ReviewStatuses, r.Status)</td>
+                    </tr>
+                }
+                @if (Model.Reviews.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-center text-muted">Отзывов нет</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

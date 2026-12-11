@@ -1,0 +1,38 @@
+@model RegisterRequest
+@{
+    ViewData["Title"] = "Регистрация";
+    ViewData["HideTitle"] = true;
+}
+<div class="card auth-box mx-auto p-4">
+    <h1 class="h4 mb-1">Регистрация клиента</h1>
+    <p class="text-muted mb-4">Если вы уже были у нас, укажите тот же телефон — кабинет подтянет ваши записи и визиты.</p>
+    <form accept-charset="utf-8" asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">ФИО</label>
+            <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Иванов Иван Иванович" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">Телефон</label>
+            <input asp-for="Phone" class="form-control" autocomplete="tel" placeholder="+79991234567" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Пароль</label>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+            <div class="form-text">От 8 символов</div>
+        </div>
+        <button class="btn btn-primary w-100">Зарегистрироваться</button>
+    </form>
+    <p class="small text-muted mt-3 mb-0">Уже есть кабинет? <a asp-action="Login">Войти</a></p>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

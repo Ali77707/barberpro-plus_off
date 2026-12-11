@@ -1,0 +1,53 @@
+@model PagedResult<ReviewDto>
+@{
+    ViewData["Title"] = "Отзывы";
+    ViewData["ReadOnly"] = true;
+    var q = (StatusListQuery)ViewBag.Query;
+}
+<form accept-charset="utf-8" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="search" value="@q.Search" class="form-control" placeholder="Номер визита, клиент или текст" style="width: 280px" />
+    <select name="status" class="form-select w-auto" onchange="this.form.submit()" aria-label="Статус">
+        <option value="">Все статусы</option>
+        @foreach (var (key, label) in Labels.ReviewStatuses)
+        {
+            <option value="@key" selected="@(q.Status == key)">@label</option>
+        }
+    </select>
+    <button class="btn btn-outline-secondary" aria-label="Найти"><i class="bi bi-search"></i></button>
+</form>
+<div class="card">
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+            <th>@Html.SortHeader("created", "Создан")</th>
+            <th>Визит</th>
+            <th>Клиент</th>
+            <th>Оценка</th>
+            <th>Комментарий</th>
+            <th>Ответ</th>
+            <th>Статус</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            <tr>
+                <td class="text-nowrap">@HtmlHelpers.Day(r.CreatedAt)</td>
+                <td><a asp-controller="Visits" asp-action="Details" asp-route-id="@r.VisitId">@r.VisitNumber</a></td>
+                <td>@r.ClientName</td>
+                <td class="text-nowrap">@r.Rating <i class="bi bi-star-fill text-warning"></i></td>
+                <td class="small">@r.Comment</td>
+                <td class="small text-muted">@r.Response</td>
+                <td>@Labels.Of(Labels.ReviewStatuses, r.Status)</td>
+            </tr>
+        }
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted py-3">Отзывов нет</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    <partial name="_Pager" model="new PagerModel(Model.Page, Model.Size, Model.Total)" />
+</div>

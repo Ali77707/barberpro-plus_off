@@ -1,0 +1,29 @@
+@model LoginRequest
+@{
+    ViewData["Title"] = "Вход";
+}
+<div class="login-page min-vh-100 d-flex align-items-center justify-content-center p-3">
+    <div class="card login-box w-100 p-4">
+        <h1 class="h4 mb-1">BarberPro+</h1>
+        <p class="text-muted mb-4">Панель администратора базы данных</p>
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert alert-warning py-2">@err</div>
+        }
+        <form accept-charset="utf-8" asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Пароль</label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <button class="btn btn-primary w-100">Войти</button>
+        </form>
+        <p class="small text-muted mt-3 mb-0">Вход только для администратора. Попытки входа других ролей записываются в журнал.</p>
+    </div>
+</div>

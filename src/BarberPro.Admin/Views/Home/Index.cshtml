@@ -1,0 +1,188 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Обзор";
+    var months = (int)ViewBag.Months;
+    var recent = (PagedResult<VisitDto>)ViewBag.Recent;
+    var s = Model.Summary;
+    // средняя длительность визита за период: взвешиваю по числу закрытых визитов
+    var closed = Model.VisitDurationByMonth.Sum(x => x.Closed);
+    var avgMinutes = closed == 0 ? (decimal?)null
+        : Model.VisitDurationByMonth.Where(x => x.AvgMinutes != null).Sum(x => x.AvgMinutes!.Value * x.Closed) / closed;
+}
+@* Главная админки: цифры и графики от сервиса статистики (BarberPro.Stats) *@
+<form accept-charset="utf-8" method="get" class="d-flex align-items-center gap-2 mb-3">
+    <label class="text-muted small">Период графиков:</label>
+    <select name="months" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+        @foreach (var m in new[] { 3, 6, 12, 24 })
+        {
+            <option value="@m" selected="@(m == months)">@m мес.</option>
+        }
+    </select>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl">
+        <div class="card stat p-3"><div class="label">Клиентов</div><div class="value">@s.Clients</div></div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat p-3">
+            <div class="label">Пользователей / активных</div>
+            <div class="value">@Model.Users.Total <span class="text-success fs-5">/ @Model.Users.Active</span></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat p-3"><div class="label">Визитов в работе</div><div class="value">@s.ActiveVisits</div></div>
+    </div>
+    <div class="col-6 col-xl">
+        <div class="card stat p-3">
+            <div class="label">Средняя длительность визита</div>
+            <div class="value">@(avgMinutes == null ? "–" : HtmlHelpers.Num(Math.Round(avgMinutes.Value)) + " мин")</div>
+        </div>
+    </div>
+    <div class="col-12 col-xl">
+        <div class="card stat p-3"><div class="label">Долг клиентов</div><div class="value text-danger">@HtmlHelpers.Money(s.TotalDebt)</div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <h2 class="h6">Визиты по статусам</h2>
+            <div class="chart-box"><canvas id="statusChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card p-3 h-100">
+            <h2 class="h6">Выручка по месяцам</h2>
+            <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Клиенты и записи</h2>
+<div class="row g-3 mb-3">
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <h3 class="h6">Новые клиенты и визиты</h3>
+            <div class="chart-box"><canvas id="newChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h3 class="h6">Средняя длительность визита, минут <small class="text-muted">(по месяцу закрытия)</small></h3>
+            <div class="chart-box"><canvas id="durationChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Барберы, услуги и товары</h2>
+<div class="row g-3 mb-3">
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h3 class="h6">Загрузка барберов <small class="text-muted">(активные и завершённые визиты)</small></h3>
+            <div class="chart-box"><canvas id="workloadChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h3 class="h6">Топ услуг по выручке</h3>
+            <div class="chart-box"><canvas id="servicesChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3 h-100">
+            <h3 class="h6">Самые продаваемые товары</h3>
+            <div class="chart-box"><canvas id="productsChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <h3 class="h6 p-3 mb-0">Товары ниже минимального запаса</h3>
+            <div class="table-responsive"><table class="table table-sm mb-0">
+                <thead><tr><th>Артикул</th><th>Название</th><th class="text-end">Есть</th><th class="text-end">Мин.</th><th class="text-end">Дозаказать</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.ProductsBelowMin)
+                {
+                    <tr>
+                        <td>@p.Article</td>
+                        <td>@p.Name</td>
+                        <td class="text-end">@HtmlHelpers.Num(p.OnHand)</td>
+                        <td class="text-end">@p.MinStock</td>
+                        <td class="text-end text-danger fw-semibold">@HtmlHelpers.Num(p.ToOrder)</td>
+                    </tr>
+                }
+                @if (Model.ProductsBelowMin.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted">Всего хватает</td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="d-flex justify-content-between align-items-center p-3">
+        <h2 class="h6 mb-0">Последние визиты</h2>
+        <a asp-controller="Visits" asp-action="Index" class="small">Все визиты →</a>
+    </div>
+    <div class="table-responsive"><table class="table table-hover mb-0">
+        <thead><tr><th>Номер</th><th>Клиент</th><th>Барбер</th><th>Услуги</th><th>Статус</th><th class="text-end">Сумма</th><th>Открыт</th></tr></thead>
+        <tbody>
+        @foreach (var w in recent.Items)
+        {
+            <tr>
+                <td><a asp-controller="Visits" asp-action="Details" asp-route-id="@w.VisitId">@w.VisitNumber</a></td>
+                <td>@w.Client</td>
+                <td>@(w.Barber ?? "—")</td>
+                <td class="small text-muted">@w.ServicesSummary</td>
+                <td><partial name="_StatusBadge" model="w.Status" /></td>
+                <td class="text-end">@HtmlHelpers.Money(w.TotalAmount)</td>
+                <td>@HtmlHelpers.Day(w.OpenedAt)</td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+</div>
+
+@section Scripts {
+    <script>
+        efChart('statusChart', 'doughnut',
+            @Json.Serialize(Model.VisitsByStatus.Select(x => Labels.Of(Labels.VisitStatuses, x.Status))),
+            [{ label: 'Визитов', data: @Json.Serialize(Model.VisitsByStatus.Select(x => x.Visits)) }],
+            { plugins: { legend: { position: 'right' } } });
+
+        efChart('revenueChart', 'bar',
+            @Json.Serialize(Model.RevenueByMonth.Select(x => HtmlHelpers.Month(x.Month))),
+            [{ label: 'Оплаты, ₽', data: @Json.Serialize(Model.RevenueByMonth.Select(x => x.Income)), color: 'green' },
+             { label: 'Возвраты, ₽', data: @Json.Serialize(Model.RevenueByMonth.Select(x => x.Refunds)), color: 'red' }]);
+
+        efChart('newChart', 'line',
+            @Json.Serialize(Model.NewByMonth.Select(x => HtmlHelpers.Month(x.Month))),
+            [{ label: 'Новые клиенты', data: @Json.Serialize(Model.NewByMonth.Select(x => x.Clients)), fill: true },
+             { label: 'Новые визиты', data: @Json.Serialize(Model.NewByMonth.Select(x => x.Visits)), fill: true }],
+            { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } });
+
+        efChart('durationChart', 'line',
+            @Json.Serialize(Model.VisitDurationByMonth.Select(x => HtmlHelpers.Month(x.Month))),
+            [{ label: 'Минут', data: @Json.Serialize(Model.VisitDurationByMonth.Select(x => x.AvgMinutes)), color: 'violet', spanGaps: true }],
+            { scales: { y: { beginAtZero: true } } });
+
+        efChart('workloadChart', 'bar',
+            @Json.Serialize(Model.BarberWorkload.Select(x => x.Barber)),
+            [{ label: 'В работе', data: @Json.Serialize(Model.BarberWorkload.Select(x => x.ActiveVisits)) },
+             { label: 'Завершено', data: @Json.Serialize(Model.BarberWorkload.Select(x => x.CompletedVisits)), color: 'amber' }],
+            { indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } });
+
+        efChart('servicesChart', 'bar',
+            @Json.Serialize(Model.TopServices.Select(x => x.Name)),
+            [{ label: 'Выручка, ₽', data: @Json.Serialize(Model.TopServices.Select(x => x.Revenue)), color: 'green' },
+             { label: 'Раз оказано', data: @Json.Serialize(Model.TopServices.Select(x => x.Times)), color: 'blue', xAxisID: 'x2' }],
+            { indexAxis: 'y', scales: { x: { position: 'bottom' }, x2: { position: 'top', grid: { display: false }, ticks: { precision: 0 } } } });
+
+        efChart('productsChart', 'bar',
+            @Json.Serialize(Model.TopProducts.Select(x => x.Name)),
+            [{ label: 'Продано', data: @Json.Serialize(Model.TopProducts.Select(x => x.Used)), color: 'orange' }],
+            { indexAxis: 'y', scales: { x: { beginAtZero: true } } });
+    </script>
+}

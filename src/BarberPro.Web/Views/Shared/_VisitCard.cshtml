@@ -1,0 +1,386 @@
+@model BarberPro.Web.Models.VisitPage
+@{
+    var w = Model.Visit.Header;
+    var isStaff = Model.Mode != RoleCodes.Client;
+    var moves = VisitRules.MovesFor(Model.Mode, Model.Status);
+    var debtInvoices = Model.Visit.Invoices.Where(i => i.Debt > 0 && i.Status != "cancelled").ToList();
+}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-3 p-md-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <div class="ef-mono fs-5">@w.VisitNumber</div>
+                    <div class="small text-muted">открыт @HtmlHelpers.Time(w.OpenedAt)@(w.ClosedAt != null ? ", закрыт " + HtmlHelpers.Time(w.ClosedAt) : "")</div>
+                </div>
+                <div class="text-end">
+                    @HtmlHelpers.Status(Labels.VisitStatuses, w.Status)
+                    @if (w.InvoiceStatus != null)
+                    {
+                        <div class="mt-1">@HtmlHelpers.Status(Labels.InvoiceStatuses, w.InvoiceStatus)</div>
+                    }
+                </div>
+            </div>
+
+            <dl class="row small mb-0">
+                @if (isStaff)
+                {
+                    <dt class="col-5 col-sm-4">Клиент</dt>
+                    <dd class="col-7 col-sm-8">@w.Client, <a href="tel:@w.Phone">@w.Phone</a></dd>
+                }
+                <dt class="col-5 col-sm-4">Барбер</dt>
+                <dd class="col-7 col-sm-8">@(w.Barber ?? "не назначен")</dd>
+                <dt class="col-5 col-sm-4">Администратор приёмной</dt>
+                <dd class="col-7 col-sm-8">@w.Receptionist</dd>
+                @if (Model.Visit.Appointment is { } a)
+                {
+                    <dt class="col-5 col-sm-4">Услуга из записи</dt>
+                    <dd class="col-7 col-sm-8">@a.ServiceName, @HtmlHelpers.Time(a.SlotStart)</dd>
+                    <dt class="col-5 col-sm-4">Источник</dt>
+                    <dd class="col-7 col-sm-8">@Labels.Of(Labels.AppointmentSources, a.Source)</dd>
+                    @if (!string.IsNullOrWhiteSpace(a.ClientWishes))
+                    {
+                        <dt class="col-5 col-sm-4">Пожелания</dt>
+                        <dd class="col-7 col-sm-8">@a.ClientWishes</dd>
+                    }
+                }
+                <dt class="col-5 col-sm-4">Итого</dt>
+                <dd class="col-7 col-sm-8 fw-semibold">@HtmlHelpers.Money(w.TotalAmount)</dd>
+            </dl>
+
+            @if (isStaff && moves.Length > 0)
+            {
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                    @foreach (var code in moves)
+                    {
+                        <form accept-charset="utf-8" asp-controller="Visits" asp-action="Status" asp-route-id="@w.VisitId" method="post">
+                            <button name="status" value="@code" class="btn btn-sm btn-outline-primary"
+                                    data-confirm="Перевести визит в статус «@Labels.Of(Labels.VisitStatuses, code)»?">
+                                @Labels.Of(Labels.VisitStatuses, code)
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-scissors"></i> Услуги</span>
+                <span class="small text-muted">@Model.Visit.Services.Count</span>
+            </div>
+            @if (Model.Visit.Services.Count == 0)
+            {
+                <div class="p-3 text-muted small">Услуг пока нет.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Услуга</th>
+                            <th class="text-end">Кол-во</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Скидка</th>
+                            <th class="text-end">Сумма</th>
+                            <th>Статус</th>
+                            @if (Model.LinesEditable)
+                            {
+                                <th></th>
+                            }
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var s in Model.Visit.Services)
+                        {
+                            <tr>
+                                <td>@s.ServiceName</td>
+                                <td class="text-end">@HtmlHelpers.Num(s.Quantity)</td>
+                                <td class="text-end">@HtmlHelpers.Money(s.Price)</td>
+                                <td class="text-end">@s.DiscountPercent.ToString("0.##") %</td>
+                                <td class="text-end">@HtmlHelpers.Money(s.Total)</td>
+                                <td>@HtmlHelpers.Status(Labels.VisitServiceStatuses, s.Status)</td>
+                                @if (Model.LinesEditable)
+                                {
+                                    <td class="text-end">
+                                        <form accept-charset="utf-8" asp-controller="Visits" asp-action="RemoveService" asp-route-id="@w.VisitId" asp-route-lineId="@s.VisitServiceId" method="post">
+                                            <button class="btn btn-sm btn-outline-danger" data-confirm="Убрать услугу из визита?">×</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bag"></i> Товары и уход</span>
+                <span class="small text-muted">@Model.Visit.Products.Count</span>
+            </div>
+            @if (Model.Visit.Products.Count == 0)
+            {
+                <div class="p-3 text-muted small">Товаров пока нет.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Товар</th>
+                            <th>Артикул</th>
+                            <th class="text-end">Кол-во</th>
+                            <th class="text-end">Цена</th>
+                            <th class="text-end">Сумма</th>
+                            <th>Статус</th>
+                            @if (Model.LinesEditable)
+                            {
+                                <th></th>
+                            }
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var p in Model.Visit.Products)
+                        {
+                            <tr>
+                                <td>@p.ProductName</td>
+                                <td class="ef-mono small">@p.Article</td>
+                                <td class="text-end">@HtmlHelpers.Num(p.Quantity)</td>
+                                <td class="text-end">@HtmlHelpers.Money(p.Price)</td>
+                                <td class="text-end">@HtmlHelpers.Money(p.Total)</td>
+                                <td>@HtmlHelpers.Status(Labels.VisitProductStatuses, p.Status)</td>
+                                @if (Model.LinesEditable)
+                                {
+                                    <td class="text-end">
+                                        <form accept-charset="utf-8" asp-controller="Visits" asp-action="RemoveProduct" asp-route-id="@w.VisitId" asp-route-lineId="@p.VisitProductId" method="post">
+                                            <button class="btn btn-sm btn-outline-danger" data-confirm="Убрать товар из визита?">×</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="bi bi-receipt"></i> Счета</div>
+            @if (Model.Visit.Invoices.Count == 0)
+            {
+                <div class="p-3 text-muted small">Счёт ещё не выставлен. Он появится после закрытия визита.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                        <tr><th>Счёт</th><th>Выставлен</th><th class="text-end">Сумма</th><th class="text-end">Оплачено</th><th class="text-end">Долг</th><th>Статус</th></tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var i in Model.Visit.Invoices)
+                        {
+                            <tr>
+                                <td class="ef-mono">@i.InvoiceNumber</td>
+                                <td class="text-nowrap">@HtmlHelpers.Time(i.IssuedAt)</td>
+                                <td class="text-end">@HtmlHelpers.Money(i.Amount)</td>
+                                <td class="text-end">@HtmlHelpers.Money(i.Paid)</td>
+                                <td class="text-end @(i.Debt > 0 ? "text-danger" : "")">@HtmlHelpers.Money(i.Debt)</td>
+                                <td>@HtmlHelpers.Status(Labels.InvoiceStatuses, i.Status)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        @if (Model.LinesEditable)
+        {
+            <div class="card p-3 mb-4">
+                <h2 class="h6 mb-3"><i class="bi bi-plus-circle"></i> Добавить услугу</h2>
+                <form accept-charset="utf-8" asp-controller="Visits" asp-action="AddService" asp-route-id="@w.VisitId" method="post">
+                    <div class="mb-2">
+                        <select name="ServiceId" class="form-select" aria-label="Услуга">
+                            <option value="0">— выберите услугу —</option>
+                            @foreach (var s in Model.Services)
+                            {
+                                <option value="@s.ServiceId">@s.Name — @HtmlHelpers.Price(s.Price)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Кол-во</label>
+                            <input name="Quantity" type="number" min="0.01" step="0.01" value="1" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Скидка, %</label>
+                            <input name="DiscountPercent" type="number" min="0" max="100" step="1" value="0" class="form-control" />
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Добавить услугу</button>
+                </form>
+            </div>
+
+            <div class="card p-3 mb-4">
+                <h2 class="h6 mb-3"><i class="bi bi-bag-plus"></i> Добавить товар</h2>
+                <form accept-charset="utf-8" asp-controller="Visits" asp-action="AddProduct" asp-route-id="@w.VisitId" method="post">
+                    <div class="mb-2">
+                        <select name="ProductId" class="form-select" aria-label="Товар">
+                            <option value="0">— выберите товар —</option>
+                            @foreach (var p in Model.Products)
+                            {
+                                <option value="@p.ProductId">@p.Name (@p.Article) — @HtmlHelpers.Price(p.Price)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Кол-во</label>
+                            <input name="Quantity" type="number" min="0.01" step="0.01" value="1" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Цена, ₽</label>
+                            <input name="Price" type="number" min="0" step="0.01" value="0" class="form-control" />
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Добавить товар</button>
+                </form>
+            </div>
+        }
+
+        @if (Model.Mode == RoleCodes.Receptionist && Model.Status is "new" or "in_progress")
+        {
+            <div class="card p-3 mb-4">
+                <h2 class="h6 mb-3"><i class="bi bi-person-badge"></i> Назначить барбера</h2>
+                <form accept-charset="utf-8" asp-controller="Visits" asp-action="Assign" asp-route-id="@w.VisitId" method="post" class="d-flex gap-2">
+                    <select name="BarberId" class="form-select" aria-label="Барбер">
+                        <option value="0">— выберите —</option>
+                        @foreach (var b in Model.Barbers)
+                        {
+                            <option value="@b.UserId" selected="@(b.UserId == w.BarberId)">@b.FullName</option>
+                        }
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary text-nowrap">Назначить</button>
+                </form>
+            </div>
+        }
+
+        @if (Model.Mode == RoleCodes.Receptionist && Model.Status is "new" or "in_progress")
+        {
+            <div class="card p-3 mb-4">
+                <h2 class="h6 mb-3"><i class="bi bi-lock"></i> Закрытие визита</h2>
+                @if (Model.Visit.Services.Count == 0)
+                {
+                    <p class="small text-muted mb-0">Сначала добавьте хотя бы одну услугу — иначе счёт будет пустым.</p>
+                }
+                else
+                {
+                    <p class="small text-muted">После закрытия счёт выставляется по всем выполненным услугам и товарам. Проверьте состав перед закрытием.</p>
+                    <form accept-charset="utf-8" asp-controller="Visits" asp-action="Close" asp-route-id="@w.VisitId" method="post">
+                        <button class="btn btn-sm btn-success" data-confirm="Закрыть визит и выставить счёт?">
+                            <i class="bi bi-check2-circle"></i> Закрыть визит
+                        </button>
+                    </form>
+                }
+            </div>
+        }
+
+        @if (Model.Mode == RoleCodes.Receptionist && debtInvoices.Count > 0)
+        {
+            <div class="card p-3 mb-4">
+                <h2 class="h6 mb-3"><i class="bi bi-cash-coin"></i> Принять оплату</h2>
+                <form accept-charset="utf-8" asp-controller="Visits" asp-action="Pay" asp-route-id="@w.VisitId" method="post">
+                    <div class="mb-2">
+                        <label class="form-label">Счёт</label>
+                        <select name="InvoiceId" class="form-select" aria-label="Счёт">
+                            @foreach (var i in debtInvoices)
+                            {
+                                <option value="@i.InvoiceId">@i.InvoiceNumber — долг @HtmlHelpers.Money(i.Debt)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Сумма, ₽</label>
+                            <input name="Amount" type="number" min="0.01" step="0.01" class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Способ</label>
+                            <select name="Method" class="form-select"
+                                    asp-items="@(new SelectList(Labels.PaymentMethods, "Key", "Value"))"></select>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm btn-success">Принять оплату</button>
+                </form>
+            </div>
+        }
+
+        <div class="card p-3">
+            <h2 class="h6 mb-3"><i class="bi bi-chat-square-text"></i> Отзывы</h2>
+            @if (Model.Visit.Reviews.Count == 0)
+            {
+                <p class="small text-muted mb-0">Отзывов по этому визиту пока нет.</p>
+            }
+            else
+            {
+                @foreach (var r in Model.Visit.Reviews)
+                {
+                    <div class="border-top pt-2 mt-2">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="text-warning" aria-label="Оценка @r.Rating из 5">@(new string('★', r.Rating))<span class="text-muted">@(new string('☆', 5 - r.Rating))</span></span>
+                            <span class="small text-muted">@HtmlHelpers.Day(r.CreatedAt)</span>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(r.Comment))
+                        {
+                            <p class="small mb-1">@r.Comment</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(r.Response))
+                        {
+                            <p class="small mb-1 ps-2 border-start"><b>Ответ барбершопа:</b> @r.Response</p>
+                        }
+                        @if (r.Status != "published")
+                        {
+                            <div>@HtmlHelpers.Status(Labels.ReviewStatuses, r.Status)</div>
+                        }
+                    </div>
+                }
+            }
+
+            @if (Model.Reviewable)
+            {
+                <hr />
+                <h3 class="h6 mb-2">Оставить отзыв</h3>
+                <form accept-charset="utf-8" asp-controller="Cabinet" asp-action="AddReview" asp-route-id="@w.VisitId" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-1 small"></div>
+                    <div class="mb-2">
+                        <label asp-for="Review.Rating" class="form-label">Оценка</label>
+                        <select asp-for="Review.Rating" class="form-select">
+                            <option value="5">5 — отлично</option>
+                            <option value="4">4 — хорошо</option>
+                            <option value="3">3 — нормально</option>
+                            <option value="2">2 — плохо</option>
+                            <option value="1">1 — очень плохо</option>
+                        </select>
+                        <span asp-validation-for="Review.Rating" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Review.Comment" class="form-label">Комментарий</label>
+                        <textarea asp-for="Review.Comment" class="form-control" rows="3" maxlength="1000"></textarea>
+                        <span asp-validation-for="Review.Comment" class="text-danger small"></span>
+                    </div>
+                    <button class="btn btn-sm btn-primary">Отправить отзыв</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

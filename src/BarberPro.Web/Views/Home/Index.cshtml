@@ -1,0 +1,291 @@
+@model HomePage
+@using System.Security.Claims
+@using BarberPro.Web.Models
+@{
+    ViewData["Title"] = "Барбершоп BarberPro+";
+    ViewData["HideTitle"] = true;
+    var role = User.FindFirstValue(ClaimTypes.Role);
+    var status = Model.Status;
+    var current = status == null ? -1 : VisitStages.IndexOf(status.Status);
+    // вкладка прайса: группа выбранной услуги, иначе первая
+    var pickedGroup = Model.Services.FirstOrDefault(s => s.ServiceId == Model.Request.ServiceId)?.Category;
+    var activeGroup = ServiceGroups.All.Contains(pickedGroup) ? pickedGroup : ServiceGroups.All[0];
+    var r = Model.Request;
+    // что происходит на каждом этапе — подписи к тем же этапам, что видны в проверке статуса
+    var stageNotes = new Dictionary<string, string>
+    {
+        ["new"] = "Запись принята, ждём вас в выбранное время",
+        ["in_progress"] = "Барбер выполняет услуги, можно добавить уход или товар",
+        ["completed"] = "Работа закончена, счёт сформирован",
+        ["paid"] = "Оплата принята, спасибо за визит",
+    };
+}
+
+<section class="ef-hero">
+    <div class="ef-hero-text">
+        <h1>Стрижка, борода и&nbsp;уход без суеты</h1>
+        <p class="ef-lead">
+            Два барбершопа в Москве: @string.Join(" и ", Branches.All.Select(b => b.Replace("Москва, ", ""))).
+            Запись на сайте, подтверждение по телефону, оплата наличными, картой или онлайн.
+            @if (Model.Services.Count > 0)
+            {
+                <text>Стрижка — от @HtmlHelpers.Price(Model.Services.Min(s => s.Price)).</text>
+            }
+        </p>
+        <div class="ef-hero-actions">
+            <a class="btn btn-primary btn-lg" href="#request">Оставить заявку</a>
+            @if (role == RoleCodes.Client)
+            {
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Cabinet" asp-action="Book">Записаться через кабинет</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-secondary btn-lg" href="tel:+74950000000">+7 495 000-00-00</a>
+            }
+        </div>
+    </div>
+
+    @* проверка статуса — «отрывная» часть квитанции: номер визита и 4 последние цифры телефона *@
+    <div id="status" class="ef-ticket" aria-labelledby="statusTitle">
+        <h2 id="statusTitle" class="ef-ticket-title">Статус визита</h2>
+        <form accept-charset="utf-8" asp-action="Status" asp-fragment="status" method="post" class="ef-ticket-form" novalidate>
+            <div>
+                <label asp-for="StatusQuery.Number" class="form-label">Номер визита</label>
+                <input asp-for="StatusQuery.Number" class="form-control ef-mono" placeholder="ВЗ-2026-00012"
+                       autocomplete="off" spellcheck="false" />
+                <span asp-validation-for="StatusQuery.Number" class="ef-field-error"></span>
+            </div>
+            <div class="ef-ticket-phone">
+                <label asp-for="StatusQuery.Phone" class="form-label">4 последние цифры телефона</label>
+                <input asp-for="StatusQuery.Phone" class="form-control ef-mono" inputmode="numeric" maxlength="4"
+                       placeholder="0000" autocomplete="off" />
+                <span asp-validation-for="StatusQuery.Phone" class="ef-field-error"></span>
+            </div>
+            <button class="btn btn-primary">Проверить</button>
+        </form>
+        @if (Model.Posted == "status")
+        {
+            <div asp-validation-summary="ModelOnly" class="ef-form-error"></div>
+        }
+        @if (status != null)
+        {
+            <div class="ef-ticket-result" aria-live="polite">
+                <div class="ef-ticket-head">
+                    <span class="ef-mono">@status.Number</span>
+                    <span class="ef-muted">открыт @HtmlHelpers.Day(status.OpenedAt)</span>
+                </div>
+                <div class="ef-ticket-device">@status.Service</div>
+                @if (current < 0)
+                {
+                    <p class="mb-0">Визит отменён. Если это ошибка, позвоните в барбершоп.</p>
+                }
+                else
+                {
+                    <p class="ef-ticket-now">
+                        Сейчас: <b>@VisitStages.Public[current].Name</b>
+                        @if (status.Status == "paid" && status.ClosedAt != null)
+                        {
+                            <span>— @HtmlHelpers.Day(status.ClosedAt)</span>
+                        }
+                    </p>
+                    <ol class="ef-stages ef-stages-compact" aria-label="Этапы визита">
+                        @for (var i = 0; i < VisitStages.Public.Length; i++)
+                        {
+                            var css = i < current ? "is-done" : i == current ? "is-current" : "";
+                            <li class="@css" aria-current="@(i == current ? "step" : null)">@VisitStages.Public[i].Name</li>
+                        }
+                    </ol>
+                }
+            </div>
+        }
+        else if (Model.Posted != "status")
+        {
+            <p class="ef-ticket-hint">Номер визита напечатан на чеке, который выдают после оплаты.</p>
+        }
+    </div>
+</section>
+
+<section id="prices" class="ef-section" aria-labelledby="pricesTitle">
+    <div class="ef-section-head">
+        <h2 id="pricesTitle">Услуги и цены</h2>
+        <p class="ef-muted">Цена указана за услугу. Товары и уход мастер может добавить в визит отдельно — вы увидите их в счёте до оплаты.</p>
+    </div>
+
+    @if (Model.Services.Count == 0)
+    {
+        <p class="ef-muted">Прайс сейчас не загрузился. Позвоните нам, и мы назовём цену по телефону.</p>
+    }
+    else
+    {
+        <div class="ef-price">
+            <div class="ef-tabs" role="tablist" aria-label="Категории услуг">
+                @foreach (var g in ServiceGroups.All)
+                {
+                    var id = "group-" + Array.IndexOf(ServiceGroups.All, g);
+                    <button type="button" role="tab" id="@(id)-tab" class="ef-tab" data-tab="@id"
+                            aria-controls="@id" aria-selected="@(g == activeGroup ? "true" : "false")">
+                        @g <span class="ef-tab-count">@Model.InGroup(g).Count()</span>
+                    </button>
+                }
+            </div>
+            @foreach (var g in ServiceGroups.All)
+            {
+                var id = "group-" + Array.IndexOf(ServiceGroups.All, g);
+                <div id="@id" role="tabpanel" aria-labelledby="@(id)-tab" class="ef-tabpanel @(g == activeGroup ? "is-active" : "")">
+                    <h3 class="ef-tabpanel-title">@g</h3>
+                    <partial name="_PriceTable" model="(Model.InGroup(g), Model.Request.ServiceId)" />
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.Barbers.Count > 0)
+{
+    <section id="barbers" class="ef-section" aria-labelledby="barbersTitle">
+        <div class="ef-section-head">
+            <h2 id="barbersTitle">Барберы</h2>
+            <p class="ef-muted">При записи можно выбрать мастера или оставить поле пустым — администратор подберёт свободного.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var b in Model.Barbers)
+            {
+                <span class="ef-choice-item"><i class="bi bi-scissors"></i> @b.FullName</span>
+            }
+        </div>
+    </section>
+}
+
+<section id="how" class="ef-section" aria-labelledby="howTitle">
+    <div class="ef-section-head">
+        <h2 id="howTitle">Как проходит визит</h2>
+        <p class="ef-muted">Эти же этапы вы увидите, когда проверите статус визита по номеру.</p>
+    </div>
+    <ol class="ef-stages ef-stages-steps">
+        @foreach (var (code, name) in VisitStages.Public)
+        {
+            <li>
+                <b>@name</b>
+                <span>@stageNotes[code]</span>
+            </li>
+        }
+    </ol>
+</section>
+
+<section id="request" class="ef-section" aria-labelledby="requestTitle">
+    <div class="ef-section-head">
+        <h2 id="requestTitle">Заявка на запись</h2>
+        <p class="ef-muted">Регистрация не нужна. Администратор перезвонит, уточнит услугу и подтвердит удобное время.</p>
+    </div>
+
+    @if (TempData["RequestSent"] is string sent)
+    {
+        @* после отправки форму не показываю, чтобы случайно не отправить вторую такую же *@
+        <div class="ef-done" role="status">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            <div>
+                <p class="mb-1">@sent</p>
+                <a asp-action="Index" asp-fragment="request">Оставить ещё одну заявку</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ef-request">
+            <form accept-charset="utf-8" asp-action="RequestRepair" asp-fragment="request" method="post" class="ef-panel ef-request-form" novalidate>
+                @if (Model.Posted == "request")
+                {
+                    <div asp-validation-summary="ModelOnly" class="ef-form-error"></div>
+                }
+                <fieldset>
+                    <legend>Что хотите сделать</legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Request.ServiceId" class="form-label">Услуга из прайса</label>
+                            <select asp-for="Request.ServiceId" class="form-select">
+                                <option value="">Не знаю, подскажите</option>
+                                @foreach (var g in ServiceGroups.All)
+                                {
+                                    var items = Model.InGroup(g).ToList();
+                                    if (items.Count > 0)
+                                    {
+                                        <optgroup label="@g">
+                                            @foreach (var s in items)
+                                            {
+                                                <option value="@s.ServiceId">@s.Name — @HtmlHelpers.Price(s.Price), @HtmlHelpers.Duration(s.DurationMinutes)</option>
+                                            }
+                                        </optgroup>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="Request.ServiceId" class="ef-field-error"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Request.BarberId" class="form-label">Барбер <span class="ef-muted">(необязательно)</span></label>
+                            <select asp-for="Request.BarberId" class="form-select">
+                                <option value="">Любой свободный</option>
+                                @foreach (var b in Model.Barbers)
+                                {
+                                    <option value="@b.UserId">@b.FullName</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Request.BarberId" class="ef-field-error"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Request.DesiredAt" class="form-label">Желаемые дата и время</label>
+                            <input asp-for="Request.DesiredAt" type="datetime-local" step="900" class="form-control"
+                                   value="@(r.DesiredAt is { } desired ? HtmlHelpers.LocalInput(desired) : "")" />
+                            <span asp-validation-for="Request.DesiredAt" class="ef-field-error"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Request.Comment" class="form-label">Пожелания <span class="ef-muted">(необязательно)</span></label>
+                            <textarea asp-for="Request.Comment" class="form-control" rows="3"
+                                      placeholder="Например: покороче с боков, бороду оставить"></textarea>
+                            <span asp-validation-for="Request.Comment" class="ef-field-error"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Контакты</legend>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Request.ClientName" class="form-label">Как к вам обращаться</label>
+                            <input asp-for="Request.ClientName" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="Request.ClientName" class="ef-field-error"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Request.Phone" class="form-label">Телефон</label>
+                            <input asp-for="Request.Phone" class="form-control" type="tel" autocomplete="tel" placeholder="+7 900 123-45-67" />
+                            <span asp-validation-for="Request.Phone" class="ef-field-error"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Request.Email" class="form-label">Email <span class="ef-muted">(необязательно)</span></label>
+                            <input asp-for="Request.Email" class="form-control" type="email" autocomplete="email" />
+                            <span asp-validation-for="Request.Email" class="ef-field-error"></span>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="ef-request-submit">
+                    <button class="btn btn-primary btn-lg">Отправить заявку</button>
+                    <p class="ef-muted mb-0">Нажимая кнопку, вы соглашаетесь на обработку персональных данных для связи по записи.</p>
+                </div>
+            </form>
+
+            <aside class="ef-request-aside">
+                <h3>Что будет дальше</h3>
+                <p>Администратор позвонит, уточнит услугу и подтвердит время. Если планы изменятся, запись можно отменить по телефону.</p>
+                <p>После визита в кабинете появится счёт и возможность оставить отзыв о мастере.</p>
+                @if (role == null)
+                {
+                    <p class="mb-0">Хотите видеть свои записи и визиты? <a asp-controller="Account" asp-action="Login">Войдите</a> или <a asp-controller="Account" asp-action="Register">зарегистрируйтесь</a>.</p>
+                }
+                else if (role == RoleCodes.Client)
+                {
+                    <p class="mb-0">Вы вошли в кабинет — можно сразу <a asp-controller="Cabinet" asp-action="Book">записаться на приём</a>.</p>
+                }
+            </aside>
+        </div>
+    }
+</section>

@@ -1,0 +1,78 @@
+# Blueprint для Render: 4 веб-сервиса + PostgreSQL.
+# Dashboard → New → Blueprint → репозиторий Ali77707/barberpro-plus
+
+databases:
+  - name: barberpro-db
+    plan: free
+    postgresMajorVersion: "17"
+    databaseName: barberpro
+    user: barberpro
+    ipAllowList: []
+
+envVarGroups:
+  - name: barberpro-shared
+    envVars:
+      - key: Jwt__Key
+        generateValue: true
+
+services:
+  - type: web
+    name: barberpro-plus-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/BarberPro.Api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: barberpro-shared
+      - key: ConnectionStrings__Default
+        fromDatabase:
+          name: barberpro-db
+          property: connectionString
+
+  - type: web
+    name: barberpro-plus-stats
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/BarberPro.Stats/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: barberpro-shared
+      - key: ConnectionStrings__Stats
+        fromDatabase:
+          name: barberpro-db
+          property: connectionString
+
+  - type: web
+    name: barberpro-plus-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/BarberPro.Web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /Account/Login
+    envVars:
+      - key: Api__BaseUrl
+        fromService:
+          name: barberpro-plus-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: barberpro-plus-admin
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/BarberPro.Admin/Dockerfile
+    dockerContext: .
+    healthCheckPath: /Account/Login
+    envVars:
+      - key: Api__BaseUrl
+        fromService:
+          name: barberpro-plus-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: Stats__BaseUrl
+        fromService:
+          name: barberpro-plus-stats
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL

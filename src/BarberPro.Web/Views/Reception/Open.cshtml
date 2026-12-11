@@ -1,0 +1,54 @@
+@model BarberPro.Web.Models.OpenPage
+@{
+    ViewData["Title"] = "Приёмка клиента";
+    var c = Model.Appointment;
+    var canOpen = c.VisitId == null && c.Status is not ("cancelled" or "no_show");
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-3">
+            <h2 class="h5">Запись</h2>
+            <dl class="row small mb-0">
+                <dt class="col-5">Клиент</dt><dd class="col-7">@c.ClientName</dd>
+                <dt class="col-5">Телефон</dt><dd class="col-7"><a href="tel:@c.Phone">@c.Phone</a></dd>
+                <dt class="col-5">Услуга</dt><dd class="col-7">@c.ServiceName</dd>
+                <dt class="col-5">Когда</dt><dd class="col-7">@HtmlHelpers.Time(c.SlotStart)</dd>
+                <dt class="col-5">Барбер</dt><dd class="col-7">@(c.Barber ?? "не выбран")</dd>
+                <dt class="col-5">Источник</dt><dd class="col-7">@Labels.Of(Labels.AppointmentSources, c.Source)</dd>
+                <dt class="col-5">Пожелания</dt><dd class="col-7">@(c.ClientWishes ?? "–")</dd>
+                <dt class="col-5">Статус</dt><dd class="col-7">@HtmlHelpers.Status(Labels.AppointmentStatuses, c.Status)</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-3 p-md-4">
+            <h2 class="h5 mb-3">Открытие визита</h2>
+            @if (c.VisitId != null)
+            {
+                <div class="alert alert-info">По этой записи визит уже открыт.</div>
+                <a asp-controller="Visits" asp-action="Details" asp-route-id="@c.VisitId" class="btn btn-primary">Перейти к визиту</a>
+            }
+            else if (!canOpen)
+            {
+                <div class="alert alert-warning mb-0">По записи в статусе «@Labels.Of(Labels.AppointmentStatuses, c.Status)» визит не открывается.</div>
+            }
+            else
+            {
+                <form accept-charset="utf-8" asp-action="Open" asp-route-id="@c.AppointmentId" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                    <div class="mb-3">
+                        <label asp-for="Form.Notes" class="form-label">Заметка при приёмке</label>
+                        <textarea asp-for="Form.Notes" class="form-control" rows="3"
+                                  placeholder="Клиент пришёл, уточнили пожелания…"></textarea>
+                        <span asp-validation-for="Form.Notes" class="text-danger small"></span>
+                    </div>
+                    <button class="btn btn-success"><i class="bi bi-clipboard-plus"></i> Принять и открыть визит</button>
+                    <a asp-action="Index" class="btn btn-link">Назад</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

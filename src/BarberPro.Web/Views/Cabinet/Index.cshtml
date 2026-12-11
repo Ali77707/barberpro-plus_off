@@ -1,0 +1,103 @@
+@model BarberPro.Web.Models.CabinetHomePage
+@{
+    ViewData["Title"] = "Личный кабинет";
+    var p = Model.Profile;
+}
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <i class="bi bi-person-circle fs-1 text-primary"></i>
+                <div>
+                    <div class="fw-semibold">@p.DisplayName</div>
+                    <div class="small text-muted">Клиент барбершопа</div>
+                </div>
+            </div>
+            <div class="small"><i class="bi bi-telephone"></i> @p.Phone</div>
+            <div class="small"><i class="bi bi-envelope"></i> @(p.Email ?? "–")</div>
+            @if (p.BirthDate is { } birth)
+            {
+                <div class="small"><i class="bi bi-cake2"></i> @birth.ToString("dd.MM.yyyy")</div>
+            }
+            <div class="small"><i class="bi bi-scissors"></i> Визитов: @p.VisitsCount</div>
+            <a asp-action="Book" class="btn btn-primary mt-3"><i class="bi bi-calendar-plus"></i> Записаться на приём</a>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="row g-3">
+            <div class="col-6 col-md-3"><div class="card p-3 stat"><div class="value">@Model.Upcoming.Count</div><div class="label">ближайших записей</div></div></div>
+            <div class="col-6 col-md-3"><div class="card p-3 stat"><div class="value">@Model.Active.Count</div><div class="label">визитов в работе</div></div></div>
+            <div class="col-6 col-md-3"><div class="card p-3 stat"><div class="value text-warning">@Model.AwaitingReview.Count</div><div class="label">ждут отзыва</div></div></div>
+            <div class="col-6 col-md-3"><div class="card p-3 stat"><div class="value @(Model.WithDebt.Count > 0 ? "text-danger" : "")">@Model.WithDebt.Count</div><div class="label">счетов к оплате</div></div></div>
+        </div>
+        @foreach (var w in Model.WithDebt)
+        {
+            <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-0">
+                <span><i class="bi bi-receipt"></i> Счёт @w.InvoiceNumber по визиту @w.VisitNumber — @Labels.Of(Labels.InvoiceStatuses, w.InvoiceStatus).ToLower()</span>
+                <a asp-action="Visit" asp-route-id="@w.VisitId" class="btn btn-sm btn-outline-secondary">Подробнее</a>
+            </div>
+        }
+        @foreach (var w in Model.AwaitingReview.Take(2))
+        {
+            <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 mb-0">
+                <span><i class="bi bi-star"></i> Визит @w.VisitNumber завершён — оставьте отзыв о мастере</span>
+                <a asp-action="Visit" asp-route-id="@w.VisitId" class="btn btn-sm btn-primary">Оценить</a>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h5 mb-0">Ближайшие записи</h2>
+                <a asp-action="Appointments" class="small">Все записи</a>
+            </div>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <div class="p-3 text-muted">Записей нет. <a asp-action="Book">Записаться</a></div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in Model.Upcoming)
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between gap-2">
+                                <b>@HtmlHelpers.Time(c.SlotStart)</b> @HtmlHelpers.Status(Labels.AppointmentStatuses, c.Status)
+                            </div>
+                            <div class="small text-muted">@c.ServiceName@(c.Barber != null ? " · " + c.Barber : "")</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h2 class="h5 mb-0">Визиты в работе</h2>
+                <a asp-action="Visits" class="small">Все визиты</a>
+            </div>
+            @if (Model.Active.Count == 0)
+            {
+                <div class="p-3 text-muted">Сейчас активных визитов нет.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var w in Model.Active)
+                    {
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between gap-2">
+                                <a asp-action="Visit" asp-route-id="@w.VisitId">@w.VisitNumber</a> @HtmlHelpers.Status(Labels.VisitStatuses, w.Status)
+                            </div>
+                            <div class="small text-muted">@w.ServicesSummary@(w.Barber != null ? " · " + w.Barber : "")</div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

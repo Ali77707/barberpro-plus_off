@@ -1,0 +1,60 @@
+@model ClientSaveRequest
+@{
+    ViewData["Title"] = "Новый клиент";
+    var from = ViewData["FromRequest"] as BookingRequestDto;
+}
+@if (from != null)
+{
+    @* клиент из заявки с сайта: напоминаю, что он просил, чтобы потом записать на приём *@
+    <div class="alert alert-light border" style="max-width: 720px">
+        По заявке № @from.RequestId: <b>@from.ClientName</b>, @HtmlHelpers.Time(from.DesiredAt)
+        @if (from.ServiceName != null)
+        {
+            <span> — @from.ServiceName</span>
+        }
+        @if (from.Comment != null)
+        {
+            <div class="small text-muted mt-1">@from.Comment</div>
+        }
+    </div>
+}
+<div class="card p-3 p-md-4" style="max-width: 720px">
+    <form accept-charset="utf-8" asp-action="NewClient" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="DisplayName" class="form-label">Имя клиента</label>
+                <input asp-for="DisplayName" class="form-control" placeholder="Иванов Иван" />
+                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">Телефон</label>
+                <input asp-for="Phone" class="form-control" placeholder="+79991234567" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+                <div class="form-text">По email клиент сможет войти в личный кабинет</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="BirthDate" class="form-label">Дата рождения</label>
+                <input asp-for="BirthDate" type="date" class="form-control" />
+                <span asp-validation-for="BirthDate" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Notes" class="form-label">Заметка</label>
+                <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Например: предпочитает определённого барбера"></textarea>
+                <span asp-validation-for="Notes" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button class="btn btn-primary">Сохранить и записать</button>
+            <a asp-action="Clients" class="btn btn-link">Назад</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

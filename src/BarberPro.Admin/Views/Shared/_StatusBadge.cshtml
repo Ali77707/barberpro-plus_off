@@ -1,0 +1,22 @@
+@model string
+@* цветная метка статуса визита, счёта, записи или отзыва *@
+@{
+    // спокойные метки: светлый фон и тёмный текст того же цвета (в тёмной теме Bootstrap сам их приглушает)
+    var tone = Model switch
+    {
+        "paid" or "completed" or "done" or "published" => "success",
+        "cancelled" or "no_show" or "rejected" or "hidden" => "secondary",
+        "partially_paid" or "confirmed" or "arrived" or "issued" => "info",
+        "unpaid" or "new" or "booked" or "processing" => "warning",
+        "in_progress" => "primary",
+        _ => "secondary",
+    };
+    var css = $"bg-{tone}-subtle text-{tone}-emphasis border border-{tone}-subtle";
+    var dict = Labels.VisitStatuses.ContainsKey(Model) ? Labels.VisitStatuses
+        : Labels.InvoiceStatuses.ContainsKey(Model) ? Labels.InvoiceStatuses
+        : Labels.AppointmentStatuses.ContainsKey(Model) ? Labels.AppointmentStatuses
+        : Labels.RequestStatuses.ContainsKey(Model) ? Labels.RequestStatuses
+        : Labels.ReviewStatuses;
+    var label = Labels.Of(dict, Model);
+}
+<span class="badge @css">@label</span>

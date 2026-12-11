@@ -1,0 +1,64 @@
+@model PagedResult<VisitDto>
+@{
+    ViewData["Title"] = "Визиты";
+    ViewData["ReadOnly"] = true;
+    var q = (VisitListQuery)ViewBag.Query;
+}
+<form accept-charset="utf-8" method="get" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="search" value="@q.Search" class="form-control" placeholder="Номер, клиент или услуга" style="width: 280px" />
+    <select name="status" class="form-select w-auto" onchange="this.form.submit()" aria-label="Статус">
+        <option value="">Все статусы</option>
+        @foreach (var (key, label) in Labels.VisitStatuses)
+        {
+            <option value="@key" selected="@(q.Status == key)">@label</option>
+        }
+    </select>
+    <button class="btn btn-outline-secondary" aria-label="Найти"><i class="bi bi-search"></i></button>
+</form>
+<div class="card">
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+        <tr>
+            <th>@Html.SortHeader("number", "Номер")</th>
+            <th>Клиент</th>
+            <th>Барбер</th>
+            <th>Услуги</th>
+            <th>@Html.SortHeader("status", "Статус")</th>
+            <th class="text-end">@Html.SortHeader("total", "Сумма")</th>
+            <th>Счёт</th>
+            <th>@Html.SortHeader("opened", "Открыт")</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var w in Model.Items)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@w.VisitId">@w.VisitNumber</a></td>
+                <td>@w.Client<div class="small text-muted">@w.Phone</div></td>
+                <td>@(w.Barber ?? "—")</td>
+                <td class="small text-muted">@w.ServicesSummary</td>
+                <td><partial name="_StatusBadge" model="w.Status" /></td>
+                <td class="text-end">@HtmlHelpers.Money(w.TotalAmount)</td>
+                <td>
+                    @if (w.InvoiceNumber != null)
+                    {
+                        <span class="font-monospace small">@w.InvoiceNumber</span>
+                        @if (w.InvoiceStatus != null)
+                        {
+                            <partial name="_StatusBadge" model="w.InvoiceStatus" />
+                        }
+                    }
+                </td>
+                <td>@HtmlHelpers.Day(w.OpenedAt)</td>
+            </tr>
+        }
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted py-3">Визитов нет</td></tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    <partial name="_Pager" model="new PagerModel(Model.Page, Model.Size, Model.Total)" />
+</div>
