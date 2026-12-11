@@ -26,6 +26,25 @@ if (string.IsNullOrEmpty(connectionString))
 {
     throw new InvalidOperationException("Не задан ConnectionStrings:Stats. См. README, раздел про секреты");
 }
+
+if (!string.IsNullOrEmpty(connectionString) &&
+    Uri.TryCreate(connectionString, UriKind.Absolute, out var dbUri) &&
+    (dbUri.Scheme == "postgres" || dbUri.Scheme == "postgresql"))
+{
+    var userInfo = dbUri.UserInfo;
+    var separator = userInfo.IndexOf(':');
+    
+    connectionString = new NpgsqlConnectionStringBuilder
+    {
+        Host = dbUri.Host,
+        Port = dbUri.Port > 0 ? dbUri.Port : 5432,
+        Database = dbUri.AbsolutePath.TrimStart('/'),
+        Username = Uri.UnescapeDataString(userInfo[..separator]),
+        Password = Uri.UnescapeDataString(userInfo[(separator + 1)..]),
+        SslMode = SslMode.Require
+    }.ConnectionString;
+}
+
 // GSS (Kerberos) выключаю, как и в Api: иначе в Docker в логе ошибка про libgssapi.
 // Пул маленький: на нагрузочном тесте 50 одновременных сводок без лимита съели все соединения
 // PostgreSQL и часть запросов упала с 53300. Теперь лишние ждут очереди, а не падают

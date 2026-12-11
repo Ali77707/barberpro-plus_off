@@ -217,3 +217,21 @@ static int? UserIdOf(ClaimsPrincipal? user) =>
 
 // нужно тестам (WebApplicationFactory<Program>)
 public partial class Program;
+
+if (!string.IsNullOrEmpty(connectionString) &&
+    Uri.TryCreate(connectionString, UriKind.Absolute, out var dbUri) &&
+    (dbUri.Scheme == "postgres" || dbUri.Scheme == "postgresql"))
+{
+    var userInfo = dbUri.UserInfo;
+    var separator = userInfo.IndexOf(':');
+    
+    connectionString = new NpgsqlConnectionStringBuilder
+    {
+        Host = dbUri.Host,
+        Port = dbUri.Port > 0 ? dbUri.Port : 5432,
+        Database = dbUri.AbsolutePath.TrimStart('/'),
+        Username = Uri.UnescapeDataString(userInfo[..separator]),
+        Password = Uri.UnescapeDataString(userInfo[(separator + 1)..]),
+        SslMode = SslMode.Require
+    }.ConnectionString;
+}
