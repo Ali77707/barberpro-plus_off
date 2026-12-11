@@ -17,13 +17,13 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore BarberPro.sln
+        run: dotnet restore ОСТРИЁ.sln
 
       - name: Build
-        run: dotnet build BarberPro.sln --no-restore -warnaserror
+        run: dotnet build ОСТРИЁ.sln --no-restore -warnaserror
 
       - name: Format
-        run: dotnet format BarberPro.sln --verify-no-changes --no-restore
+        run: dotnet format ОСТРИЁ.sln --verify-no-changes --no-restore
 
       - name: Test
-        run: dotnet test BarberPro.sln --no-build
+        run: dotnet test ОСТРИЁ.sln --no-build

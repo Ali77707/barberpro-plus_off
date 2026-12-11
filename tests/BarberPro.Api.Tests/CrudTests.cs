@@ -29,11 +29,11 @@ public class CrudTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLi
     [Fact]
     public async Task List_SearchFindsClientByName()
     {
-        var page = await _api.GetFromJsonAsync<PagedResult<ClientDto>>("/api/clients?search=новиков");
+        var page = await _api.GetFromJsonAsync<PagedResult<ClientDto>>("/api/clients?search=тихонов");
 
         // поиск идёт по настоящему ФИО, но админу оно приходит скрытым
         Assert.Single(page!.Items);
-        Assert.Equal("Н*****в С. П.", page.Items[0].DisplayName);
+        Assert.Equal("Т*****в А. Э.", page.Items[0].DisplayName);
         Assert.Equal("novikov.sp@mail.ru", page.Items[0].Email);
     }
 
@@ -112,7 +112,7 @@ public class CrudTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLi
     [Fact]
     public async Task Create_DuplicatePhone_Returns409()
     {
-        // +79262345678 уже есть у Морозовой из тестовых данных
+        // +79262345678 уже есть у Юсуповой из тестовых данных
         var response = await _api.PostAsJsonAsync("/api/clients", new ClientSaveRequest
         {
             DisplayName = "Морозова Дубль",

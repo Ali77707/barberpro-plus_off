@@ -14,14 +14,14 @@ public class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var admin = await factory.ClientAsAsync("admin@barberpro.ru");
         var users = await admin.GetFromJsonAsync<PagedResult<UserDto>>("/api/users?size=100");
 
-        Assert.Equal("Иванов Алексей Андреевич", users!.Items.Single(u => u.Email == "admin@barberpro.ru").FullName);
-        Assert.Equal("П*****а М. С.", users.Items.Single(u => u.Email == "petrova@barberpro.ru").FullName);
+        Assert.Equal("Дорохов Виктор Станиславович", users!.Items.Single(u => u.Email == "admin@barberpro.ru").FullName);
+        Assert.Equal("Р******а И. П.", users.Items.Single(u => u.Email == "petrova@barberpro.ru").FullName);
         // email админ видит, по нему и работает с учётками
         Assert.Contains(users.Items, u => u.Email == "novikov.sp@mail.ru");
 
         var receptionist = await factory.ClientAsAsync("petrova@barberpro.ru");
         var clients = await receptionist.GetFromJsonAsync<PagedResult<ClientDto>>("/api/clients?size=100");
-        Assert.Contains(clients!.Items, c => c.DisplayName == "Новиков Сергей Петрович");
+        Assert.Contains(clients!.Items, c => c.DisplayName == "Тихонов Артур Эдуардович");
     }
 
     [Fact]
@@ -33,16 +33,16 @@ public class SecurityTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await admin.PutAsJsonAsync($"/api/users/{smirnov.UserId}", new UserSaveRequest
         {
             RoleId = smirnov.RoleId,
-            FullName = smirnov.FullName, // пришло скрытым «С*****в О. В.»
+            FullName = smirnov.FullName, // пришло скрытым «К*****в Т. Р.»
             Email = smirnov.Email,
             Phone = "+79009998877",
         });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        // сам Смирнов видит своё настоящее ФИО
+        // сам заявитель видит своё настоящее ФИО
         var self = await factory.ClientAsAsync("smirnov@barberpro.ru");
         var me = await self.GetFromJsonAsync<UserDto>("/api/auth/me");
-        Assert.Equal("Смирнов Олег Викторович", me!.FullName);
+        Assert.Equal("Ковалёв Тимур Русланович", me!.FullName);
         Assert.Equal("+79009998877", me.Phone);
     }
 

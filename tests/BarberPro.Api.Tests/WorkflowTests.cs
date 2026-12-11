@@ -44,7 +44,7 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         // администратор приёмной назначает барбера
         var sokolov = (await receptionist.GetFromJsonAsync<List<BarberDto>>("/api/barbers"))!
-            .Single(m => m.FullName.StartsWith("Соколов"));
+            .Single(m => m.FullName.StartsWith("Гумеров"));
         visit = await Ok<VisitDetailsDto>(await receptionist.PostAsJsonAsync($"/api/visits/{id}/assign",
             new AssignBarberRequest { BarberId = sokolov.UserId }));
         Assert.Equal(sokolov.UserId, visit.Header.BarberId);
@@ -94,7 +94,7 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Client_CannotSeeSomeoneElsesVisit()
     {
-        // визит №1 из тестовых данных принадлежит Новикову
+        // визит №1 из тестовых данных принадлежит Тихонову
         var morozova = await factory.ClientAsAsync("morozova.av@yandex.ru");
 
         Assert.Equal(HttpStatusCode.NotFound, (await morozova.GetAsync("/api/my/visits/1")).StatusCode);

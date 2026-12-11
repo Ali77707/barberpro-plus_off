@@ -15,7 +15,7 @@ public static partial class PersonalData
 {
     private static readonly string[] OrgPrefixes = ["ООО", "ОАО", "ЗАО", "ПАО", "АО", "ИП", "УК", "НКО", "ТСЖ"];
 
-    // «Иванов Алексей Андреевич» → «И****в А. А.». Названия организаций не трогаю
+    // «Дорохов Виктор Станиславович» → «Д*****в В. С.». Названия организаций не трогаю
     public static string? MaskName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name) || !LooksLikePerson(name))

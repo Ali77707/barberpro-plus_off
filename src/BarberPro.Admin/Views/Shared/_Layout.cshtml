@@ -3,13 +3,25 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
     string Active(string c, string? a = null) =>
         controller == c && (a == null || action == a) ? "active" : "";
+    // подпись раздела в шапке рабочей области
+    var sectionName = controller switch
+    {
+        "Home" => "Статистика",
+        "Security" => "Статистика",
+        "Users" => "Администрирование",
+        "Reports" => "Отчёты",
+        "Requests" or "Clients" => "Клиенты",
+        "Services" or "Products" => "Справочники",
+        "Appointments" or "Visits" => "Записи и визиты",
+        _ => "Рабочее место"
+    };
 }
 <!DOCTYPE html>
 <html lang="ru" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] – BarberPro+ Админ-панель</title>
+    <title>@ViewData["Title"] — ОСТРИЁ · админ-панель</title>
     @* тема как на сайте: выбранная вручную или как в системе. Ставлю до стилей, чтобы не мигало *@
     <script>
         (function () {
@@ -23,7 +35,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -33,14 +45,20 @@
 {
     <div class="layout d-flex">
         <div class="topbar">
-            <a class="brand" asp-controller="Home" asp-action="Index">BarberPro+</a>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-scissors"></i></span>
+                ОСТРИЁ
+            </a>
             <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar"
                     aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i> Меню</button>
         </div>
         <nav id="sidebar" class="sidebar collapse d-lg-flex flex-column" aria-label="Разделы админ-панели">
-            <a class="brand mb-2" asp-controller="Home" asp-action="Index">
-                BarberPro+
-                <small>Администрирование БД</small>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark"><i class="bi bi-scissors"></i></span>
+                <span class="brand-text">
+                    <span class="brand-name">ОСТРИЁ</span>
+                    <small>Администрирование БД</small>
+                </span>
             </a>
             <ul class="nav flex-column">
                 <li class="nav-section">Статистика</li>
@@ -78,14 +96,20 @@
                 </div>
             </div>
         </nav>
-        <main class="flex-grow-1 p-4">
-            <h1 class="page-title">
-                @ViewData["Title"]
-                @if (ViewData["ReadOnly"] is true)
-                {
-                    <span class="readonly-mark"><i class="bi bi-eye"></i> только просмотр</span>
-                }
-            </h1>
+        <main class="flex-grow-1 admin-main">
+            <div class="admin-head">
+                <div>
+                    <span class="admin-eyebrow">@sectionName · база данных</span>
+                    <h1 class="page-title">
+                        @ViewData["Title"]
+                        @if (ViewData["ReadOnly"] is true)
+                        {
+                            <span class="readonly-mark"><i class="bi bi-eye"></i> только просмотр</span>
+                        }
+                    </h1>
+                </div>
+                <span class="admin-head-meta">ОСТРИЁ · панель администратора</span>
+            </div>
             @if (TempData["Success"] is string ok)
             {
                 <div class="alert alert-success alert-dismissible fade show">@ok

@@ -166,7 +166,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var admin = await factory.ClientAsAsync("admin@barberpro.ru");
         await admin.PutAsJsonAsync("/api/clients/2", new ClientSaveRequest
         {
-            DisplayName = "Морозова Анна Викторовна",
+            DisplayName = "Юсупова Камила Артёмовна",
             Phone = "+79262345678",
         });
 

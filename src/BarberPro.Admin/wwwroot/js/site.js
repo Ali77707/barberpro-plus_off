@@ -2,8 +2,8 @@
 // Палитра графиков: приглушённые цвета, которые читаются и на светлом, и на тёмном фоне.
 // Во вьюхах цвет задаю именем (color: 'green'), чтобы не размазывать hex по страницам
 const efPalette = {
-    blue: '#3B7DB0', green: '#3E9466', amber: '#D9A21B', red: '#C8524A', violet: '#7C6CC0',
-    teal: '#2E9A9A', slate: '#7F8A90', orange: '#CC7A33', pink: '#B85C8A', olive: '#8A9A3B',
+    blue: '#7A6A58', green: '#3E7350', amber: '#C79A3B', red: '#A8332B', violet: '#8A6B4F',
+    teal: '#4E7A6E', slate: '#8C7A68', orange: '#B24A24', pink: '#A85C6B', olive: '#7E7A3C',
 };
 const efColors = Object.values(efPalette);
 
@@ -18,7 +18,7 @@ function efChartTheme() {
     }
     Chart.defaults.color = efVar('--ef-muted');
     Chart.defaults.borderColor = efVar('--ef-line');
-    Chart.defaults.font.family = '"IBM Plex Sans", system-ui, sans-serif';
+    Chart.defaults.font.family = '"Manrope", system-ui, sans-serif';
     Object.values(Chart.instances).forEach(c => {
         // у кольцевых диаграмм граница сегментов — под цвет карточки
         if (c.config.type === 'doughnut') {

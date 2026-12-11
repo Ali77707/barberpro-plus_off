@@ -1,4 +1,4 @@
-# BarberPro+ — информационная система барбершопа
+# «ОСТРИЁ» — информационная система барбершопа
 
 [![CI](https://github.com/Ali77707/barberpro-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/Ali77707/barberpro-plus/actions/workflows/ci.yml)
 
@@ -63,7 +63,7 @@
 ### Проекты
 
 ```
-BarberPro.sln
+ОСТРИЁ.sln
 ├─ src/BarberPro.Shared   DTO, роли, подписи статусов, правила переходов (без EF и без БД)
 ├─ src/BarberPro.Api      Web API: EF Core + Npgsql, JWT, сервисы с бизнес-правилами, Swagger
 ├─ src/BarberPro.Admin    админ-панель: CRUD, корзина, пользователи, журнал, статистика

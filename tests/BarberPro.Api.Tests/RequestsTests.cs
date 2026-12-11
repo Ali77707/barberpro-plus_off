@@ -40,7 +40,7 @@ public class RequestsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var dto = await done.Content.ReadFromJsonAsync<BookingRequestDto>();
         Assert.Equal("done", dto!.Status);
         Assert.NotNull(dto.ProcessedAt);
-        Assert.Equal("Петрова Мария Сергеевна", dto.ProcessedBy);
+        Assert.Equal("Романова Ирина Павловна", dto.ProcessedBy);
 
         // закрытую заявку второй раз не закрыть
         var again = await receptionist.PostAsJsonAsync($"/api/requests/{id}/status", new RequestStatusChange { Status = "processing" });

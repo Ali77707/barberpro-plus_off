@@ -2,9 +2,19 @@
 @using System.Security.Claims
 @using BarberPro.Web.Models
 @{
-    ViewData["Title"] = "Барбершоп BarberPro+";
+    ViewData["Title"] = "Барбершоп «ОСТРИЁ»";
     ViewData["HideTitle"] = true;
     var role = User.FindFirstValue(ClaimTypes.Role);
+    // инициалы для карточек мастеров
+    string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : name[..Math.Min(2, name.Length)].ToUpperInvariant();
+    }
+    // подписи к карточкам мастеров (по кругу, если барберов больше)
+    var masterRoles = new[] { "Барбер-стилист", "Мастер фейд-стрижек", "Барбер-колорист" };
     var status = Model.Status;
     var current = status == null ? -1 : VisitStages.IndexOf(status.Status);
     // вкладка прайса: группа выбранной услуги, иначе первая
@@ -23,6 +33,7 @@
 
 <section class="ef-hero">
     <div class="ef-hero-text">
+        <span class="ef-hero-eyebrow">Барбершоп нового формата</span>
         <h1>Стрижка, борода и&nbsp;уход без суеты</h1>
         <p class="ef-lead">
             Два барбершопа в Москве: @string.Join(" и ", Branches.All.Select(b => b.Replace("Москва, ", ""))).
@@ -33,15 +44,20 @@
             }
         </p>
         <div class="ef-hero-actions">
-            <a class="btn btn-primary btn-lg" href="#request">Оставить заявку</a>
+            <a class="btn btn-primary btn-lg" href="#request"><i class="bi bi-calendar-check"></i> Записаться на визит</a>
             @if (role == RoleCodes.Client)
             {
-                <a class="btn btn-outline-secondary btn-lg" asp-controller="Cabinet" asp-action="Book">Записаться через кабинет</a>
+                <a class="btn ef-btn-ghost btn-lg" asp-controller="Cabinet" asp-action="Book">Запись через кабинет</a>
             }
             else
             {
-                <a class="btn btn-outline-secondary btn-lg" href="tel:+74950000000">+7 495 000-00-00</a>
+                <a class="btn ef-btn-ghost btn-lg" href="#prices"><i class="bi bi-tag"></i> Смотреть прайс</a>
             }
+        </div>
+        <div class="ef-hero-stats">
+            <div class="ef-hero-stat"><b>@Model.Services.Count</b><span>услуг в прайсе</span></div>
+            <div class="ef-hero-stat"><b>@Model.Barbers.Count</b><span>мастеров в команде</span></div>
+            <div class="ef-hero-stat"><b>10–22</b><span>работаем каждый день</span></div>
         </div>
     </div>
 
@@ -105,6 +121,29 @@
     </div>
 </section>
 
+@if (Model.Barbers.Count > 0)
+{
+    <section id="barbers" class="ef-section" aria-labelledby="barbersTitle">
+        <div class="ef-section-head">
+            <h2 id="barbersTitle">Наши мастера</h2>
+            <p class="ef-muted">При записи можно выбрать конкретного мастера или оставить поле пустым — администратор подберёт свободного.</p>
+        </div>
+        <div class="ef-master-grid">
+            @for (var i = 0; i < Model.Barbers.Count; i++)
+            {
+                var b = Model.Barbers[i];
+                <div class="ef-master-card">
+                    <span class="ef-master-avatar" aria-hidden="true">@Initials(b.FullName)</span>
+                    <div>
+                        <span class="ef-master-name">@b.FullName</span>
+                        <span class="ef-master-role">@masterRoles[i % masterRoles.Length]</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
 <section id="prices" class="ef-section" aria-labelledby="pricesTitle">
     <div class="ef-section-head">
         <h2 id="pricesTitle">Услуги и цены</h2>
@@ -139,22 +178,6 @@
         </div>
     }
 </section>
-
-@if (Model.Barbers.Count > 0)
-{
-    <section id="barbers" class="ef-section" aria-labelledby="barbersTitle">
-        <div class="ef-section-head">
-            <h2 id="barbersTitle">Барберы</h2>
-            <p class="ef-muted">При записи можно выбрать мастера или оставить поле пустым — администратор подберёт свободного.</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var b in Model.Barbers)
-            {
-                <span class="ef-choice-item"><i class="bi bi-scissors"></i> @b.FullName</span>
-            }
-        </div>
-    </section>
-}
 
 <section id="how" class="ef-section" aria-labelledby="howTitle">
     <div class="ef-section-head">

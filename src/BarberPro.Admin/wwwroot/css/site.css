@@ -1,24 +1,32 @@
-/* Стиль админ-панели BarberPro+: те же цвета и шрифты, что на сайте (BarberPro.Web/wwwroot/css/site.css).
-   Блок переменных скопирован оттуда один в один: у сайта и админки разные хосты на Render,
-   поэтому общий файл подключить нельзя. Меняю цвета — меняю в обоих файлах */
+/* Стиль админ-панели «ОСТРИЁ»: та же тёплая палитра, что на сайте
+   (BarberPro.Web/wwwroot/css/site.css): кремовый фон, «чернильные» панели,
+   медный акцент и золото. У сайта и админки разные хосты на Render,
+   поэтому общий файл подключить нельзя — меняю цвета в обоих файлах.
+
+   Отличие от сайта: здесь тёмное боковое меню и плотные рабочие таблицы. */
 
 :root,
 [data-bs-theme=light] {
-    --ef-bg: #F4F5F3;
-    --ef-surface: #FFFFFF;
-    --ef-surface-2: #ECEEEB;
-    --ef-text: #1E2427;
-    --ef-muted: #5B656B;
-    --ef-line: #D8DCD9;
-    --ef-accent: #185E8C;
-    --ef-accent-rgb: 24, 94, 140;
-    --ef-accent-hover: #134C72;
-    --ef-on-accent: #FFFFFF;
-    --ef-mark: #F2B705;
-    --ef-mark-rgb: 242, 183, 5;
-    --ef-ok: #2E7D4F;
-    --ef-ok-rgb: 46, 125, 79;
-    --ef-danger: #B3261E;
+    --ef-bg: #F7F1E8;
+    --ef-surface: #FFFDF9;
+    --ef-surface-2: #EFE5D6;
+    --ef-text: #241C16;
+    --ef-muted: #7B6A5A;
+    --ef-line: #E4D7C4;
+    --ef-accent: #B24A24;
+    --ef-accent-rgb: 178, 74, 36;
+    --ef-accent-hover: #8E3818;
+    --ef-on-accent: #FFF7EF;
+    --ef-mark: #C79A3B;
+    --ef-mark-rgb: 199, 154, 59;
+    --ef-ok: #3E7350;
+    --ef-ok-rgb: 62, 115, 80;
+    --ef-danger: #A8332B;
+    --ef-ink: #211812;
+    --ef-ink-2: #2E241C;
+    --ef-on-ink: #F7EFE3;
+    --ef-shadow: 0 22px 48px -28px rgba(48, 30, 14, .55);
+    --ef-shadow-soft: 0 12px 30px -22px rgba(48, 30, 14, .45);
 
     --bs-body-bg: var(--ef-bg);
     --bs-body-color: var(--ef-text);
@@ -32,32 +40,48 @@
     --bs-link-color: var(--ef-accent);
     --bs-link-color-rgb: var(--ef-accent-rgb);
     --bs-link-hover-color: var(--ef-accent-hover);
+    --bs-success: var(--ef-ok);
+    --bs-success-rgb: var(--ef-ok-rgb);
+    --bs-warning: #A9791F;
+    --bs-warning-rgb: 169, 121, 31;
+    --bs-info: #6B5B4A;
+    --bs-info-rgb: 107, 91, 74;
     --bs-danger: var(--ef-danger);
+    --bs-danger-rgb: 168, 51, 43;
+    --bs-secondary: var(--ef-muted);
+    --bs-secondary-rgb: 123, 106, 90;
     --bs-form-invalid-color: var(--ef-danger);
     --bs-form-invalid-border-color: var(--ef-danger);
-    --bs-body-font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bs-body-font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --bs-font-monospace: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-    --bs-border-radius: 4px;
-    --bs-border-radius-sm: 3px;
-    --bs-border-radius-lg: 6px;
+    --bs-border-radius: 10px;
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius-lg: 16px;
     --bs-focus-ring-color: rgba(var(--ef-accent-rgb), .3);
     color-scheme: light;
 }
 
 [data-bs-theme=dark] {
-    --ef-bg: #14181B;
-    --ef-surface: #1B2125;
-    --ef-surface-2: #232B30;
-    --ef-text: #E3E7E5;
-    --ef-muted: #9AA4A9;
-    --ef-line: #2C3439;
-    --ef-accent: #5FA8D8;
-    --ef-accent-rgb: 95, 168, 216;
-    --ef-accent-hover: #80BCE3;
-    --ef-on-accent: #0E1A22;
-    --ef-ok: #5DBB85;
-    --ef-ok-rgb: 93, 187, 133;
-    --ef-danger: #F08A80;
+    --ef-bg: #14100D;
+    --ef-surface: #1F1914;
+    --ef-surface-2: #2A221B;
+    --ef-text: #F4ECE0;
+    --ef-muted: #B9A896;
+    --ef-line: #382D24;
+    --ef-accent: #E8875A;
+    --ef-accent-rgb: 232, 135, 90;
+    --ef-accent-hover: #F2A177;
+    --ef-on-accent: #21120A;
+    --ef-mark: #DDB35A;
+    --ef-mark-rgb: 221, 179, 90;
+    --ef-ok: #6DBF8B;
+    --ef-ok-rgb: 109, 191, 139;
+    --ef-danger: #EF8B82;
+    --ef-ink: #0E0B09;
+    --ef-ink-2: #1A1410;
+    --ef-on-ink: #F4ECE0;
+    --ef-shadow: 0 22px 48px -26px rgba(0, 0, 0, .85);
+    --ef-shadow-soft: 0 12px 30px -20px rgba(0, 0, 0, .8);
 
     --bs-body-bg: var(--ef-bg);
     --bs-body-color: var(--ef-text);
@@ -71,7 +95,16 @@
     --bs-link-color: var(--ef-accent);
     --bs-link-color-rgb: var(--ef-accent-rgb);
     --bs-link-hover-color: var(--ef-accent-hover);
+    --bs-success: var(--ef-ok);
+    --bs-success-rgb: var(--ef-ok-rgb);
+    --bs-warning: #D9B26A;
+    --bs-warning-rgb: 217, 178, 106;
+    --bs-info: #B9A896;
+    --bs-info-rgb: 185, 168, 150;
     --bs-danger: var(--ef-danger);
+    --bs-danger-rgb: 239, 139, 130;
+    --bs-secondary: var(--ef-muted);
+    --bs-secondary-rgb: 185, 168, 150;
     --bs-form-invalid-color: var(--ef-danger);
     --bs-form-invalid-border-color: var(--ef-danger);
     color-scheme: dark;
@@ -80,10 +113,13 @@
 /* ---------- основа ---------- */
 
 body {
-    background: var(--ef-bg);
+    background:
+        radial-gradient(1100px 520px at 104% -8%, rgba(var(--ef-mark-rgb), .09), transparent 60%),
+        radial-gradient(900px 460px at -6% 0%, rgba(var(--ef-accent-rgb), .06), transparent 55%),
+        var(--ef-bg);
     color: var(--ef-text);
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -94,6 +130,16 @@ body {
 
 h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
     font-weight: 600;
+    letter-spacing: -.012em;
+}
+
+/* антиква для заголовков страниц и бренда — как на сайте */
+.page-title,
+.admin-eyebrow + .page-title,
+.sidebar .brand-name,
+.login-box h1 {
+    font-family: "Prata", Georgia, "Times New Roman", serif;
+    font-weight: 400;
     letter-spacing: -.01em;
 }
 
@@ -113,35 +159,38 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
 :focus-visible {
     outline: 2px solid var(--ef-accent);
     outline-offset: 2px;
+    border-radius: 4px;
 }
 
-.ef-skip {
-    position: absolute;
-    left: 16px;
-    top: 8px;
-    z-index: 3000;
-    background: var(--ef-surface);
-    padding: 6px 12px;
-    border: 1px solid var(--ef-line);
-}
-
-.ef-page-title {
-    font-size: 1.5rem;
-    margin-bottom: 1.25rem;
-}
-
-/* ---------- кнопки, поля, карточки, таблицы Bootstrap под наши цвета ---------- */
+/* ---------- кнопки, поля, карточки, таблицы ---------- */
 
 .btn {
-    font-weight: 500;
-    --bs-btn-focus-box-shadow: 0 0 0 3px rgba(var(--ef-accent-rgb), .3);
+    font-weight: 600;
+    letter-spacing: .01em;
+    border-radius: 999px;
+    padding: .42rem 1rem;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease;
+    --bs-btn-focus-box-shadow: 0 0 0 3px rgba(var(--ef-accent-rgb), .28);
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-sm {
+    --bs-btn-border-radius: 999px;
+    padding: .25rem .7rem;
 }
 
 .btn-lg {
-    --bs-btn-padding-y: .625rem;
-    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-padding-y: .65rem;
+    --bs-btn-padding-x: 1.4rem;
     --bs-btn-font-size: 1rem;
-    --bs-btn-border-radius: 4px;
+    --bs-btn-border-radius: 999px;
 }
 
 .btn-primary {
@@ -157,11 +206,12 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
     --bs-btn-disabled-color: var(--ef-on-accent);
     --bs-btn-disabled-bg: var(--ef-accent);
     --bs-btn-disabled-border-color: var(--ef-accent);
+    box-shadow: 0 10px 22px -14px rgba(var(--ef-accent-rgb), .85);
 }
 
 .btn-outline-primary {
     --bs-btn-color: var(--ef-accent);
-    --bs-btn-border-color: rgba(var(--ef-accent-rgb), .45);
+    --bs-btn-border-color: rgba(var(--ef-accent-rgb), .5);
     --bs-btn-hover-color: var(--ef-on-accent);
     --bs-btn-hover-bg: var(--ef-accent);
     --bs-btn-hover-border-color: var(--ef-accent);
@@ -181,42 +231,59 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
     --bs-btn-active-border-color: var(--ef-muted);
 }
 
-/* жёлтая кнопка в админке — только «Заблокировать» пользователя */
+/* золотая кнопка — только «Заблокировать» пользователя */
 .btn-warning {
-    --bs-btn-color: #1E2427;
+    --bs-btn-color: #241C16;
     --bs-btn-bg: var(--ef-mark);
     --bs-btn-border-color: var(--ef-mark);
-    --bs-btn-hover-color: #1E2427;
-    --bs-btn-hover-bg: #DDA704;
-    --bs-btn-hover-border-color: #DDA704;
+    --bs-btn-hover-color: #241C16;
+    --bs-btn-hover-bg: #B88C30;
+    --bs-btn-hover-border-color: #B88C30;
+    --bs-btn-active-color: #241C16;
+    --bs-btn-active-bg: #B88C30;
+    --bs-btn-active-border-color: #B88C30;
 }
 
 .form-control, .form-select {
     background-color: var(--ef-surface);
     border-color: var(--ef-line);
     color: var(--ef-text);
+    border-radius: 10px;
+    padding: .48rem .8rem;
+}
+
+.form-control-sm, .form-select-sm {
+    border-radius: 8px;
 }
 
 .form-control::placeholder {
     color: var(--ef-muted);
-    opacity: .7;
+    opacity: .65;
 }
 
 .form-control:focus, .form-select:focus {
     background-color: var(--ef-surface);
     border-color: var(--ef-accent);
-    box-shadow: 0 0 0 3px rgba(var(--ef-accent-rgb), .2);
+    box-shadow: 0 0 0 3px rgba(var(--ef-accent-rgb), .18);
     color: var(--ef-text);
 }
 
 .form-label {
-    font-size: .875rem;
-    font-weight: 500;
-    margin-bottom: .375rem;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    color: var(--ef-muted);
+    margin-bottom: .35rem;
 }
 
 .form-text {
     color: var(--ef-muted);
+}
+
+.form-check-input:checked {
+    background-color: var(--ef-accent);
+    border-color: var(--ef-accent);
 }
 
 .input-validation-error {
@@ -226,17 +293,26 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
 .card {
     --bs-card-bg: var(--ef-surface);
     --bs-card-border-color: var(--ef-line);
-    --bs-card-border-radius: 6px;
-    --bs-card-inner-border-radius: 5px;
-    --bs-card-cap-bg: var(--ef-surface-2);
-    box-shadow: none;
+    --bs-card-border-radius: 18px;
+    --bs-card-inner-border-radius: 17px;
+    --bs-card-cap-bg: transparent;
+    box-shadow: var(--ef-shadow-soft);
+}
+
+.card-header, .card-footer {
+    background: transparent;
+    border-color: var(--ef-line);
+}
+
+.card-header, .card > h2:first-child, .card .card-title {
+    font-weight: 600;
 }
 
 .table {
     --bs-table-bg: transparent;
     --bs-table-color: var(--ef-text);
     --bs-table-border-color: var(--ef-line);
-    --bs-table-hover-bg: var(--ef-surface-2);
+    --bs-table-hover-bg: rgba(var(--ef-mark-rgb), .08);
     --bs-table-hover-color: var(--ef-text);
     --bs-table-striped-bg: var(--ef-surface-2);
 }
@@ -247,17 +323,20 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
 
 /* таблица внутри карточки не должна прилипать к её краям */
 .card .table > :not(caption) > * > :first-child {
-    padding-left: 1rem;
+    padding-left: 1.15rem;
 }
 
 .card .table > :not(caption) > * > :last-child {
-    padding-right: 1rem;
+    padding-right: 1.15rem;
 }
 
 .table > thead th, .table-light th {
-    font-size: .8125rem;
-    font-weight: 500;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .085em;
+    text-transform: uppercase;
     color: var(--ef-muted);
+    background: var(--ef-surface-2);
 }
 
 .table-light {
@@ -266,13 +345,27 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
     --bs-table-border-color: var(--ef-line);
 }
 
+.table-warning {
+    --bs-table-bg: rgba(var(--ef-mark-rgb), .13);
+    --bs-table-color: var(--ef-text);
+}
+
+.list-group-item {
+    background: transparent;
+    color: var(--ef-text);
+    border-color: var(--ef-line);
+}
+
 .alert {
-    --bs-alert-border-radius: 4px;
+    --bs-alert-border-radius: 14px;
+    border-width: 1px;
 }
 
 .badge {
-    font-weight: 500;
-    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    border-radius: 999px;
+    padding: .36em .7em;
 }
 
 /* серые метки статуса и строки-подложки должны темнеть вместе с темой */
@@ -298,112 +391,166 @@ h1, h2, h3, .h1, .h2, .h3, .h4, .h5 {
     text-decoration: underline;
 }
 
-/* ---------- каркас: боковое меню + содержимое ---------- */
+/* ---------- каркас: тёмное меню слева + рабочая область ---------- */
 
 .layout {
     min-height: 100vh;
 }
 
 .sidebar {
-    width: 248px;
+    width: 262px;
     flex-shrink: 0;
-    background: var(--ef-surface);
-    border-right: 1px solid var(--ef-line);
+    background:
+        radial-gradient(420px 260px at 90% 0%, rgba(var(--ef-accent-rgb), .18), transparent 65%),
+        linear-gradient(180deg, var(--ef-ink-2), var(--ef-ink) 60%);
+    border-right: 1px solid rgba(var(--ef-mark-rgb), .22);
     position: sticky;
     top: 0;
     height: 100vh;
     overflow-y: auto;
-    padding: 1rem .75rem;
+    padding: 1.35rem .85rem 1rem;
+    color: var(--ef-on-ink);
 }
 
 .sidebar .brand {
-    display: block;
-    color: var(--ef-text);
-    font-size: 1.125rem;
-    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    color: var(--ef-on-ink);
     text-decoration: none;
-    padding: 0 .5rem;
+    padding: 0 .35rem 1rem;
+    margin-bottom: .75rem;
+    border-bottom: 1px solid rgba(247, 239, 227, .14);
+}
+
+.sidebar .brand-mark {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: #211812;
+    background: linear-gradient(145deg, var(--ef-mark), #A97C25);
+    box-shadow: 0 10px 22px -12px rgba(var(--ef-mark-rgb), .9);
+}
+
+.sidebar .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    min-width: 0;
+}
+
+.sidebar .brand-name {
+    font-size: 1.2rem;
+    color: var(--ef-on-ink);
 }
 
 .sidebar .brand small {
-    display: block;
-    font-size: .8125rem;
-    font-weight: 400;
-    color: var(--ef-muted);
+    font-size: .5625rem;
+    font-weight: 700;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: rgba(247, 239, 227, .5);
+    margin-top: .4rem;
 }
 
 .sidebar .nav-section {
-    margin: 1rem 0 .25rem;
-    padding: 0 .5rem;
-    font-size: .8125rem;
-    font-weight: 500;
-    color: var(--ef-muted);
+    margin: .85rem .35rem .22rem;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--ef-mark);
+    opacity: .85;
 }
 
 .sidebar .nav-link {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    color: var(--ef-text);
-    font-size: .9375rem;
-    padding: .375rem .5rem;
-    border-radius: 4px;
+    gap: .55rem;
+    color: rgba(247, 239, 227, .78);
+    font-size: .875rem;
+    font-weight: 600;
+    padding: .33rem .6rem;
+    border-radius: 999px;
+    transition: background-color .15s ease, color .15s ease;
 }
 
 .sidebar .nav-link i {
-    color: var(--ef-muted);
-    width: 1.125rem;
+    color: rgba(247, 239, 227, .45);
+    width: 1.1rem;
     text-align: center;
+    font-size: .95rem;
 }
 
 .sidebar .nav-link:hover {
-    background: var(--ef-surface-2);
-    color: var(--ef-text);
+    background: rgba(247, 239, 227, .08);
+    color: #fff;
+}
+
+.sidebar .nav-link:hover i {
+    color: var(--ef-mark);
 }
 
 .sidebar .nav-link.active {
-    background: rgba(var(--ef-accent-rgb), .1);
-    color: var(--ef-accent);
-    font-weight: 500;
-    box-shadow: inset 3px 0 0 var(--ef-accent);
+    background: linear-gradient(120deg, var(--ef-accent), var(--ef-accent-hover));
+    color: var(--ef-on-accent);
+    box-shadow: 0 12px 24px -16px rgba(0, 0, 0, .9);
 }
 
 .sidebar .nav-link.active i {
-    color: var(--ef-accent);
+    color: var(--ef-on-accent);
 }
 
 .sidebar-foot {
-    margin-top: 1rem;
-    padding: .75rem .5rem 0;
-    border-top: 1px solid var(--ef-line);
+    margin-top: 1.25rem;
+    padding: .85rem .45rem 0;
+    border-top: 1px solid rgba(247, 239, 227, .14);
     font-size: .875rem;
 }
 
 .sidebar-foot .who {
-    color: var(--ef-muted);
-    font-size: .8125rem;
+    color: rgba(247, 239, 227, .45);
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 
 .sidebar-foot .name {
-    margin-bottom: .5rem;
+    margin-bottom: .55rem;
+    color: var(--ef-on-ink);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.sidebar-foot .btn-outline-secondary {
+    --bs-btn-color: var(--ef-on-ink);
+    --bs-btn-border-color: rgba(247, 239, 227, .25);
+    --bs-btn-hover-color: var(--ef-ink);
+    --bs-btn-hover-bg: var(--ef-on-ink);
+    --bs-btn-hover-border-color: var(--ef-on-ink);
+}
+
 .ef-theme-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border: 1px solid var(--ef-line);
-    color: var(--ef-muted);
+    border: 1px solid rgba(247, 239, 227, .25);
+    color: rgba(247, 239, 227, .8);
+    border-radius: 50%;
     line-height: 1;
     flex-shrink: 0;
 }
 
 .ef-theme-btn:hover {
-    color: var(--ef-text);
-    background: var(--ef-surface-2);
+    color: var(--ef-ink);
+    background: var(--ef-on-ink);
+    border-color: var(--ef-on-ink);
 }
 
 [data-bs-theme=light] .ef-if-dark,
@@ -415,9 +562,50 @@ main {
     min-width: 0;
 }
 
+/* шапка рабочей области */
+.admin-main {
+    padding: 2rem 2.25rem 2.5rem;
+}
+
+.admin-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: .9rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--ef-line);
+}
+
+.admin-eyebrow {
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--ef-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.admin-eyebrow::before {
+    content: "";
+    width: 26px;
+    height: 1px;
+    background: var(--ef-mark);
+}
+
+.admin-head-meta {
+    font-size: .8rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ef-muted);
+}
+
 .page-title {
-    font-size: 1.5rem;
-    margin-bottom: 1.25rem;
+    font-size: clamp(1.55rem, 2.4vw, 2rem);
+    margin: .25rem 0 0;
     display: flex;
     align-items: center;
     gap: .75rem;
@@ -425,13 +613,15 @@ main {
 }
 
 .readonly-mark {
-    font-size: .8125rem;
-    font-weight: 400;
+    font-family: "Manrope", system-ui, sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
     color: var(--ef-muted);
     border: 1px solid var(--ef-line);
-    border-radius: 3px;
-    padding: .125rem .5rem;
-    letter-spacing: 0;
+    border-radius: 999px;
+    padding: .2rem .65rem;
 }
 
 /* верхняя полоса с кнопкой меню — только на узком экране */
@@ -439,18 +629,22 @@ main {
     display: none;
 }
 
-/* ---------- плитки и графики на обзоре ---------- */
+/* ---------- плитки и графики ---------- */
 
 .stat .value {
-    font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-family: "Prata", Georgia, serif;
+    font-size: 1.95rem;
+    font-weight: 400;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
 }
 
 .stat .label {
     color: var(--ef-muted);
-    font-size: .8125rem;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
 }
 
 .chart-box {
@@ -458,37 +652,48 @@ main {
     height: 260px;
 }
 
-.card-header, .card > h2:first-child, .card .card-title {
-    font-weight: 600;
+/* заголовки внутри карточек */
+.card h2.h6, .card h3.h6 {
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ef-muted);
 }
 
-/* ---------- прочее ---------- */
+/* ---------- вкладки, пагинация, модальные окна ---------- */
 
-.login-page {
-    background: var(--ef-bg);
+.nav-tabs {
+    --bs-nav-tabs-border-color: transparent;
+    --bs-nav-tabs-border-radius: 999px;
+    border-bottom: 0;
+    gap: .35rem;
+    margin-bottom: .85rem;
 }
 
-.login-box {
-    max-width: 400px;
+.nav-tabs .nav-link {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: .38rem .95rem;
+    font-weight: 700;
+    font-size: .875rem;
+    color: var(--ef-muted);
 }
 
-pre.audit {
-    max-height: 220px;
-    font-size: .75rem;
-    white-space: pre-wrap;
-    word-break: break-all;
-    background: var(--ef-surface-2);
+.nav-tabs .nav-link:hover {
+    border-color: var(--ef-line);
     color: var(--ef-text);
-    padding: .5rem;
-    border-radius: 4px;
 }
 
-tr.row-security > td {
-    background: rgba(179, 38, 30, .07);
+.nav-tabs .nav-link.active {
+    background: var(--ef-accent);
+    border-color: var(--ef-accent);
+    color: var(--ef-on-accent);
 }
 
-[data-bs-theme=dark] tr.row-security > td {
-    background: rgba(240, 138, 128, .08);
+.card.rounded-top-0 {
+    border-top-left-radius: 18px !important;
+    border-top-right-radius: 18px !important;
 }
 
 .pagination {
@@ -504,20 +709,78 @@ tr.row-security > td {
     --bs-pagination-disabled-border-color: var(--ef-line);
 }
 
-.nav-tabs {
-    --bs-nav-tabs-border-color: var(--ef-line);
-    --bs-nav-tabs-link-active-bg: var(--ef-surface);
-    --bs-nav-tabs-link-active-border-color: var(--ef-line) var(--ef-line) var(--ef-surface);
-}
-
 .modal {
     --bs-modal-bg: var(--ef-surface);
     --bs-modal-border-color: var(--ef-line);
+    --bs-modal-border-radius: 18px;
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--ef-line);
 }
 
 .dropdown-menu {
     --bs-dropdown-bg: var(--ef-surface);
     --bs-dropdown-border-color: var(--ef-line);
+    --bs-dropdown-border-radius: 12px;
+}
+
+/* ---------- прочее ---------- */
+
+.login-page {
+    background:
+        radial-gradient(760px 420px at 84% 4%, rgba(var(--ef-accent-rgb), .34), transparent 62%),
+        radial-gradient(620px 380px at 8% 100%, rgba(var(--ef-mark-rgb), .2), transparent 60%),
+        linear-gradient(160deg, var(--ef-ink-2), var(--ef-ink) 70%);
+    color: var(--ef-on-ink);
+}
+
+.login-box {
+    max-width: 420px;
+    border-radius: 24px;
+    border: 1px solid rgba(247, 239, 227, .14);
+    background: var(--ef-surface);
+    color: var(--ef-text);
+    box-shadow: var(--ef-shadow);
+}
+
+.login-box h1 {
+    font-size: 1.9rem;
+    margin-bottom: .35rem;
+}
+
+.login-brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #211812;
+    background: linear-gradient(145deg, var(--ef-mark), #A97C25);
+    box-shadow: 0 12px 24px -12px rgba(var(--ef-mark-rgb), .9);
+    margin-bottom: 1rem;
+}
+
+pre.audit {
+    max-height: 220px;
+    font-size: .75rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: var(--ef-surface-2);
+    color: var(--ef-text);
+    padding: .65rem .8rem;
+    border-radius: 10px;
+    border: 1px solid var(--ef-line);
+}
+
+tr.row-security > td {
+    background: rgba(168, 51, 43, .07);
+}
+
+[data-bs-theme=dark] tr.row-security > td {
+    background: rgba(239, 139, 130, .08);
 }
 
 /* на телефоне и узком планшете меню прячется под кнопку */
@@ -531,18 +794,42 @@ tr.row-security > td {
         align-items: center;
         justify-content: space-between;
         gap: .5rem;
-        padding: .5rem 1rem;
-        background: var(--ef-surface);
-        border-bottom: 1px solid var(--ef-line);
+        padding: .6rem 1rem;
+        background: var(--ef-ink);
+        border-bottom: 1px solid rgba(var(--ef-mark-rgb), .25);
         position: sticky;
         top: 0;
         z-index: 1020;
     }
 
     .topbar .brand {
-        font-weight: 600;
-        color: var(--ef-text);
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        font-family: "Prata", Georgia, serif;
+        font-size: 1.05rem;
+        color: var(--ef-on-ink);
         text-decoration: none;
+    }
+
+    .topbar .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .85rem;
+        color: #211812;
+        background: linear-gradient(145deg, var(--ef-mark), #A97C25);
+    }
+
+    .topbar .btn-outline-secondary {
+        --bs-btn-color: var(--ef-on-ink);
+        --bs-btn-border-color: rgba(247, 239, 227, .3);
+        --bs-btn-hover-color: var(--ef-ink);
+        --bs-btn-hover-bg: var(--ef-on-ink);
+        --bs-btn-hover-border-color: var(--ef-on-ink);
     }
 
     .sidebar {
@@ -550,7 +837,7 @@ tr.row-security > td {
         height: auto;
         position: static;
         border-right: 0;
-        border-bottom: 1px solid var(--ef-line);
+        border-bottom: 1px solid rgba(var(--ef-mark-rgb), .25);
     }
 
     .sidebar:not(.show) {
@@ -561,7 +848,7 @@ tr.row-security > td {
         display: none;
     }
 
-    main.p-4 {
-        padding: 1rem !important;
+    .admin-main {
+        padding: 1.25rem 1rem 2rem;
     }
 }

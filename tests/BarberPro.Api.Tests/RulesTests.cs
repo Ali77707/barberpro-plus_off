@@ -148,9 +148,9 @@ public class RulesTests
     [Fact]
     public void MaskName_HidesPersonButNotCompany()
     {
-        Assert.Equal("И****в А. А.", PersonalData.MaskName("Иванов Алексей Андреевич"));
+        Assert.Equal("Д*****в В. С.", PersonalData.MaskName("Дорохов Виктор Станиславович"));
         Assert.Equal("ООО «ТехноСтрой»", PersonalData.MaskName("ООО «ТехноСтрой»"));
-        Assert.Equal("{\"full_name\": \"П*****а М. С.\"}", PersonalData.MaskJson("{\"full_name\": \"Петрова Мария Сергеевна\"}"));
+        Assert.Equal("{\"full_name\": \"Р******а И. П.\"}", PersonalData.MaskJson("{\"full_name\": \"Романова Ирина Павловна\"}"));
     }
 
     // ---------- сортировка и поиск в списках ----------
