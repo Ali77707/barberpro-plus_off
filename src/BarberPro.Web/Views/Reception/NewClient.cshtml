@@ -12,15 +12,24 @@
         {
             <span> — @from.ServiceName</span>
         }
+        @if (from.BarberName != null)
+        {
+            <span> · @from.BarberName</span>
+        }
         @if (from.Comment != null)
         {
             <div class="small text-muted mt-1">@from.Comment</div>
         }
+        <div class="small text-muted mt-1">После сохранения откроется запись с услугой, барбером и временем из заявки.</div>
     </div>
 }
 <div class="card p-3 p-md-4" style="max-width: 720px">
     <form accept-charset="utf-8" asp-action="NewClient" method="post">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        @if (from != null)
+        {
+            <input type="hidden" name="fromRequest" value="@from.RequestId" />
+        }
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="DisplayName" class="form-label">Имя клиента</label>

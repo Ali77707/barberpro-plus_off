@@ -79,6 +79,9 @@
                                             <button class="btn btn-sm btn-outline-primary">Взять в работу</button>
                                         </form>
                                     }
+                                    <a asp-action="BookFromRequest" asp-route-id="@r.RequestId" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-calendar-plus"></i> Записать
+                                    </a>
                                     <a asp-action="NewClient" asp-route-fromRequest="@r.RequestId" class="btn btn-sm btn-outline-secondary">Завести клиента</a>
                                 </div>
                                 @* закрыть заявку: комментарий обязателен только при отказе *@

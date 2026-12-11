@@ -11,6 +11,16 @@
     </div>
     <a asp-action="Clients" class="btn btn-sm btn-outline-secondary">Другой клиент</a>
 </div>
+@if (Model.FromRequest is { } request)
+{
+    <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2" style="max-width: 980px">
+        <i class="bi bi-telephone-inbound fs-5 text-primary"></i>
+        <div class="flex-grow-1">
+            Запись по заявке № @request.RequestId от @HtmlHelpers.Time(request.CreatedAt).
+            Барбер, услуга и время уже подставлены — проверьте слот и подтвердите запись.
+        </div>
+    </div>
+}
 <partial name="_BookForm" model="Model" view-data="ViewData" />
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

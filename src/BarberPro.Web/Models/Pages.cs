@@ -20,6 +20,10 @@ public class BookPage
     public List<ServiceDto> Services { get; init; } = [];
     public List<BarberDto> Barbers { get; init; } = [];
     public AppointmentSaveRequest Form { get; init; } = new();
+
+    // если запись оформляется по заявке с сайта — номер заявки и её данные
+    public int? FromRequestId { get; init; }
+    public BookingRequestDto? FromRequest { get; init; }
 }
 
 public class OpenPage

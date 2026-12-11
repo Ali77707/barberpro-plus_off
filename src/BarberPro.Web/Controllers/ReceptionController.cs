@@ -88,20 +88,50 @@ public class ReceptionController(ApiClient api) : SiteController
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> NewClient(ClientSaveRequest form)
+    public async Task<IActionResult> NewClient(ClientSaveRequest form, int? fromRequest)
     {
+        var request = fromRequest is { } requestId
+            ? await api.GetAsync<BookingRequestDto>($"/api/requests/{requestId}")
+            : null;
+        ViewData["FromRequest"] = request;
+
+        // заявку мог оставить уже существующий клиент — не создаём дубль, сразу открываем запись
+        if (ModelState.IsValid && request != null && await FindClientByPhoneAsync(form.Phone) is { } existing)
+        {
+            TempData["Success"] = "Клиент с таким телефоном уже есть — открываю запись по заявке";
+            return RedirectToAction(nameof(Book), new { clientId = existing.ClientId, fromRequest = request.RequestId });
+        }
+
         ClientDto? client = null;
         if (ModelState.IsValid && await TryApiAsync(async () => client = await api.PostAsync<ClientDto>("/api/clients", form)))
         {
-            TempData["Success"] = "Клиент добавлен. Теперь можно записать его на приём";
-            return RedirectToAction(nameof(Book), new { clientId = client!.ClientId });
+            TempData["Success"] = request == null
+                ? "Клиент добавлен. Теперь можно записать его на приём"
+                : "Клиент добавлен. Проверьте данные из заявки и подтвердите запись";
+            return RedirectToAction(nameof(Book), new { clientId = client!.ClientId, fromRequest = request?.RequestId });
         }
         return View(form);
     }
 
     // ---------- запись клиента на приём ----------
 
-    public async Task<IActionResult> Book(int clientId, int? serviceId)
+    // быстрый перевод заявки в запись: клиент ищется по телефону, новый заводится через NewClient
+    public async Task<IActionResult> BookFromRequest(int id)
+    {
+        var request = await api.GetAsync<BookingRequestDto>($"/api/requests/{id}");
+        if (request.Status is "done" or "rejected")
+        {
+            TempData["Error"] = $"Заявка № {id} уже обработана";
+            return RedirectToAction(nameof(Requests));
+        }
+        if (await FindClientByPhoneAsync(request.Phone) is { } client)
+        {
+            return RedirectToAction(nameof(Book), new { clientId = client.ClientId, fromRequest = id });
+        }
+        return RedirectToAction(nameof(NewClient), new { fromRequest = id });
+    }
+
+    public async Task<IActionResult> Book(int clientId, int? serviceId, int? fromRequest)
     {
         var form = new AppointmentSaveRequest
         {
@@ -109,20 +139,50 @@ public class ReceptionController(ApiClient api) : SiteController
             ServiceId = serviceId ?? 0,
             SlotStart = HtmlHelpers.MoscowNow.AddMinutes(30 - HtmlHelpers.MoscowNow.Minute % 15),
         };
-        return View(await BookPageAsync(clientId, form));
+        BookingRequestDto? request = null;
+        if (fromRequest is { } id)
+        {
+            // услугу, барбера и время берём из заявки — приёмщику остаётся проверить слот
+            request = await api.GetAsync<BookingRequestDto>($"/api/requests/{id}");
+            form.ServiceId = serviceId ?? request.ServiceId ?? form.ServiceId;
+            form.BarberId = request.BarberId;
+            form.SlotStart = HtmlHelpers.MoscowFromUtc(request.DesiredAt);
+            form.Source = "site";
+            form.ClientWishes = request.Comment;
+        }
+        return View(await BookPageAsync(clientId, form, request));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Book(int clientId, [Bind(Prefix = "Form")] AppointmentSaveRequest form)
+    public async Task<IActionResult> Book(int clientId, [Bind(Prefix = "Form")] AppointmentSaveRequest form, int? fromRequest)
     {
         form.ClientId = clientId;
+        var request = fromRequest is { } id
+            ? await api.GetAsync<BookingRequestDto>($"/api/requests/{id}")
+            : null;
+
         if (ModelState.IsValid && await TryApiAsync(() => api.PostAsync<AppointmentDto>("/api/appointments", form), "Form"))
         {
-            TempData["Success"] = "Клиент записан, запись сразу подтверждена";
+            if (request != null)
+            {
+                try
+                {
+                    await api.PostAsync($"/api/requests/{request.RequestId}/status", new RequestStatusChange { Status = "done" });
+                    TempData["Success"] = "Клиент записан, заявка закрыта";
+                }
+                catch (Exception ex) when (ex is ApiException or HttpRequestException or TaskCanceledException)
+                {
+                    TempData["Error"] = "Клиент записан, но заявку автоматически закрыть не удалось";
+                }
+            }
+            else
+            {
+                TempData["Success"] = "Клиент записан, запись сразу подтверждена";
+            }
             return RedirectToAction(nameof(Index));
         }
-        return View(await BookPageAsync(clientId, form));
+        return View(await BookPageAsync(clientId, form, request));
     }
 
     // ---------- визиты ----------
@@ -134,13 +194,22 @@ public class ReceptionController(ApiClient api) : SiteController
         return View(await api.GetAsync<PagedResult<VisitDto>>("/api/visits" + ListUrl.ToApiQuery(q)));
     }
 
-    private async Task<BookPage> BookPageAsync(int clientId, AppointmentSaveRequest form) => new()
+    private async Task<BookPage> BookPageAsync(int clientId, AppointmentSaveRequest form, BookingRequestDto? request = null) => new()
     {
         Client = await api.GetAsync<ClientDto>($"/api/clients/{clientId}"),
         Services = await api.AllAsync<ServiceDto>("/api/services?sort=name"),
         Barbers = await api.GetAsync<List<BarberDto>>("/api/barbers"),
         Form = form,
+        FromRequestId = request?.RequestId,
+        FromRequest = request,
     };
+
+    private async Task<ClientDto?> FindClientByPhoneAsync(string phone)
+    {
+        var normalized = HomeController.NormalizePhone(phone);
+        var clients = await api.AllAsync<ClientDto>($"/api/clients?search={Uri.EscapeDataString(phone)}");
+        return clients.FirstOrDefault(c => HomeController.NormalizePhone(c.Phone) == normalized);
+    }
 
     private record OpenedDto(int VisitId);
 }

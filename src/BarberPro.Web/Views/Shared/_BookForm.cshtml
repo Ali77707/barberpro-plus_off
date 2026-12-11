@@ -11,6 +11,10 @@
             <h2 class="h5 mb-3"><i class="bi bi-calendar-plus"></i> Запись на приём</h2>
             <form accept-charset="utf-8" asp-action="Book" asp-route-clientId="@Model.Client?.ClientId" method="post">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                @if (Model.FromRequestId is { } requestId)
+                {
+                    <input type="hidden" name="fromRequest" value="@requestId" />
+                }
                 <div class="mb-3">
                     <label asp-for="Form.ServiceId" class="form-label">Услуга</label>
                     <select asp-for="Form.ServiceId" class="form-select">

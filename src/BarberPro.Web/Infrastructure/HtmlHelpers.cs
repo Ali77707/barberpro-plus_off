@@ -81,5 +81,9 @@ public static class HtmlHelpers
     public static string LocalInputUtc(DateTime utc) =>
         LocalInput(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Moscow));
 
+    // UTC из базы — в московское время без указания зоны (для формы записи)
+    public static DateTime MoscowFromUtc(DateTime utc) =>
+        TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Moscow);
+
     public static DateTime MoscowNow => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Moscow);
 }
