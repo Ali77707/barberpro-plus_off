@@ -12,15 +12,15 @@ INSERT INTO roles (code, name) VALUES
 
 -- 3.1 Пользователи
 INSERT INTO users (role_id, full_name, email, phone, password_hash, settings) VALUES
- (1, 'Дорохов Виктор Станиславович',  'admin@barberpro.ru',     '+79001110001', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
- (2, 'Романова Ирина Павловна',   'petrova@barberpro.ru',   '+79001110002', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (2, 'Ковалёв Тимур Русланович',   'smirnov@barberpro.ru',   '+79001110003', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (3, 'Захаров Руслан Маратович', 'kuznetsov@barberpro.ru', '+79001110004', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (4, 'Гумеров Азат Ильдарович',    'sokolov@barberpro.ru',   '+79001110005', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
- (4, 'Данилов Матвей Сергеевич',   'popov@barberpro.ru',     '+79001110006', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (4, 'Сафина Алина Рустамовна',  'vasilyeva@barberpro.ru', '+79001110007', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (5, 'Тихонов Артур Эдуардович',   'novikov.sp@mail.ru',      '+79161234567', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}'),
- (5, 'Юсупова Камила Артёмовна',  'morozova.av@yandex.ru',   '+79262345678', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}');
+ (1, 'Дорохов Виктор Станиславович',  'dorohov@barberpro.ru',     '+79001110001', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
+ (2, 'Романова Ирина Павловна',   'romanova@barberpro.ru',   '+79001110002', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (2, 'Ковалёв Тимур Русланович',   'kovalev@barberpro.ru',   '+79001110003', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (3, 'Захаров Руслан Маратович', 'zaharov@barberpro.ru', '+79001110004', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (4, 'Гумеров Азат Ильдарович',    'gumerov@barberpro.ru',   '+79001110005', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
+ (4, 'Данилов Матвей Сергеевич',   'danilov@barberpro.ru',     '+79001110006', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (4, 'Сафина Алина Рустамовна',  'safina@barberpro.ru', '+79001110007', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (5, 'Тихонов Артур Эдуардович',   'tikhonov.ae@mail.ru',      '+79161234567', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}'),
+ (5, 'Юсупова Камила Артёмовна',  'yusupova.ka@yandex.ru',   '+79262345678', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}');
 
 -- 3.2 Справочник услуг барбершопа
 INSERT INTO services (name, category, duration_minutes, price, description) VALUES
@@ -57,8 +57,8 @@ INSERT INTO products (article, name, category, unit, price, min_stock) VALUES
 
 -- 3.4 Клиенты
 INSERT INTO clients (display_name, phone, email, birth_date, notes, created_at, user_id) VALUES
- ('Тихонов Артур Эдуардович',  '+79161234567', 'novikov.sp@mail.ru',    '1988-04-12', 'Постоянный клиент, стрижка раз в месяц', '2026-08-15 10:00+03', 8),  -- 1
- ('Юсупова Камила Артёмовна', '+79262345678', 'morozova.av@yandex.ru', '1995-11-03', 'Предпочитает Алину',                      '2026-09-02 12:00+03', 9),  -- 2
+ ('Тихонов Артур Эдуардович',  '+79161234567', 'tikhonov.ae@mail.ru',    '1988-04-12', 'Постоянный клиент, стрижка раз в месяц', '2026-08-15 10:00+03', 8),  -- 1
+ ('Юсупова Камила Артёмовна', '+79262345678', 'yusupova.ka@yandex.ru', '1995-11-03', 'Предпочитает Алину',                      '2026-09-02 12:00+03', 9),  -- 2
  ('Ершов Никита Владимирович',  '+79033456789', NULL,                    '1990-02-21', 'Приходит с сыном',                        '2026-09-10 09:30+03', NULL), -- 3
  ('Гордеев Савелий Олегович', '+79035550101', 'grigoriev@mail.ru',     '1999-07-30', 'Записывается через сайт',                 '2026-10-01 18:00+03', NULL), -- 4
  ('Ткачёва Марина Сергеевна',   '+79167770202', 'belova.i@mail.ru',      '1992-09-14', 'Стрижка сына, детский мастер',            '2026-10-18 11:00+03', NULL), -- 5
@@ -193,4 +193,4 @@ INSERT INTO booking_requests (client_name, phone, email, service_id, barber_id, 
  ('Ткачёва Марина',    '+79167770202', 'belova.i@mail.ru', 8, 6, '2026-12-11 12:00+03', 'Удобно после 12:00',        'processing', '2026-12-07 09:15+03', NULL, NULL),
  ('Савельев Игорь',     '+79254440303', NULL,                2, 7, '2026-12-12 10:00+03', 'Коротко машинкой',          'done',       '2026-12-05 12:00+03', 2, '2026-12-05 12:30+03'),
  ('Абрамова Софья',    '+79998880404', 'kim.v@mail.ru',    10, NULL, '2026-12-13 15:00+03', 'Детская стрижка',        'rejected',   '2026-12-04 16:20+03', 3, '2026-12-04 17:05+03'),
- ('Тихонов Артур',  '+79161234567', 'novikov.sp@mail.ru', 3, 5, '2026-12-14 11:00+03', 'Стрижка бороды',            'done',       '2026-12-06 20:00+03', 2, '2026-12-07 08:40+03');
+ ('Тихонов Артур',  '+79161234567', 'tikhonov.ae@mail.ru', 3, 5, '2026-12-14 11:00+03', 'Стрижка бороды',            'done',       '2026-12-06 20:00+03', 2, '2026-12-07 08:40+03');

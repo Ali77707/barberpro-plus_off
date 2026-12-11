@@ -32,7 +32,7 @@ public class HealthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         Assert.Equal(5, await db.Roles.CountAsync());
-        Assert.True(await db.Users.AnyAsync(u => u.Email == "admin@barberpro.ru"));
+        Assert.True(await db.Users.AnyAsync(u => u.Email == "dorohov@barberpro.ru"));
         Assert.True(await db.Visits.AnyAsync());
 
         // проверяю, что сидер включил триггеры обратно

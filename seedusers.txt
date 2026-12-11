@@ -1,13 +1,13 @@
 ﻿INSERT INTO users (role_id, full_name, email, phone, password_hash, settings) VALUES
- (1, 'Дорохов Виктор Станиславович',  'admin@barberpro.ru',     '+79001110001', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
- (2, 'Романова Ирина Павловна',   'petrova@barberpro.ru',   '+79001110002', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (2, 'Ковалёв Тимур Русланович',   'smirnov@barberpro.ru',   '+79001110003', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (3, 'Захаров Руслан Маратович', 'kuznetsov@barberpro.ru', '+79001110004', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (4, 'Гумеров Азат Ильдарович',    'sokolov@barberpro.ru',   '+79001110005', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
- (4, 'Данилов Матвей Сергеевич',   'popov@barberpro.ru',     '+79001110006', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (4, 'Сафина Алина Рустамовна',  'vasilyeva@barberpro.ru', '+79001110007', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
- (5, 'Тихонов Артур Эдуардович',   'novikov.sp@mail.ru',      '+79161234567', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}'),
- (5, 'Юсупова Камила Артёмовна',  'morozova.av@yandex.ru',   '+79262345678', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}');
+ (1, 'Дорохов Виктор Станиславович',  'dorohov@barberpro.ru',     '+79001110001', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
+ (2, 'Романова Ирина Павловна',   'romanova@barberpro.ru',   '+79001110002', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (2, 'Ковалёв Тимур Русланович',   'kovalev@barberpro.ru',   '+79001110003', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (3, 'Захаров Руслан Маратович', 'zaharov@barberpro.ru', '+79001110004', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (4, 'Гумеров Азат Ильдарович',    'gumerov@barberpro.ru',   '+79001110005', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"dark","locale":"ru-RU"}'),
+ (4, 'Данилов Матвей Сергеевич',   'danilov@barberpro.ru',     '+79001110006', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (4, 'Сафина Алина Рустамовна',  'safina@barberpro.ru', '+79001110007', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"theme":"light","locale":"ru-RU"}'),
+ (5, 'Тихонов Артур Эдуардович',   'tikhonov.ae@mail.ru',      '+79161234567', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}'),
+ (5, 'Юсупова Камила Артёмовна',  'yusupova.ka@yandex.ru',   '+79262345678', '$2b$12$1soc48CSD26YfvNDZNgEMubuNtcrYhBwiQsWSpC/rRNZhJuQpK6wK', '{"locale":"ru-RU"}');
 
 -- 3.2 Справочник услуг барбершопа
 INSERT INTO services (name, category, duration_minutes, price, description) VALUES

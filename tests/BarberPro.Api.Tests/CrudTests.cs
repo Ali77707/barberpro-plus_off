@@ -11,7 +11,7 @@ public class CrudTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLi
     private HttpClient _api = null!;
 
     // все проверки здесь делаю под админом
-    public async Task InitializeAsync() => _api = await factory.ClientAsAsync("admin@barberpro.ru");
+    public async Task InitializeAsync() => _api = await factory.ClientAsAsync("dorohov@barberpro.ru");
 
     public Task DisposeAsync() => Task.CompletedTask;
 
@@ -34,7 +34,7 @@ public class CrudTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLi
         // поиск идёт по настоящему ФИО, но админу оно приходит скрытым
         Assert.Single(page!.Items);
         Assert.Equal("Т*****в А. Э.", page.Items[0].DisplayName);
-        Assert.Equal("novikov.sp@mail.ru", page.Items[0].Email);
+        Assert.Equal("tikhonov.ae@mail.ru", page.Items[0].Email);
     }
 
     [Fact]

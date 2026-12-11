@@ -13,14 +13,14 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task FullVisit_FromBookingToPayment()
     {
-        var client = await factory.ClientAsAsync("novikov.sp@mail.ru");
-        var receptionist = await factory.ClientAsAsync("petrova@barberpro.ru");
-        var purchaser = await factory.ClientAsAsync("kuznetsov@barberpro.ru");
-        var barber = await factory.ClientAsAsync("sokolov@barberpro.ru");
+        var client = await factory.ClientAsAsync("tikhonov.ae@mail.ru");
+        var receptionist = await factory.ClientAsAsync("romanova@barberpro.ru");
+        var purchaser = await factory.ClientAsAsync("zaharov@barberpro.ru");
+        var barber = await factory.ClientAsAsync("gumerov@barberpro.ru");
 
         // клиент: своя карточка привязана по email, записывается на стрижку
         var profile = await client.GetFromJsonAsync<ClientDto>("/api/my/profile");
-        Assert.Equal("novikov.sp@mail.ru", profile!.Email);
+        Assert.Equal("tikhonov.ae@mail.ru", profile!.Email);
         var appointment = await Ok<AppointmentDto>(await client.PostAsJsonAsync("/api/my/appointments", new AppointmentSaveRequest
         {
             ServiceId = 1,
@@ -43,11 +43,11 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(2, visit.Services.Count);
 
         // администратор приёмной назначает барбера
-        var sokolov = (await receptionist.GetFromJsonAsync<List<BarberDto>>("/api/barbers"))!
+        var gumerov = (await receptionist.GetFromJsonAsync<List<BarberDto>>("/api/barbers"))!
             .Single(m => m.FullName.StartsWith("Гумеров"));
         visit = await Ok<VisitDetailsDto>(await receptionist.PostAsJsonAsync($"/api/visits/{id}/assign",
-            new AssignBarberRequest { BarberId = sokolov.UserId }));
-        Assert.Equal(sokolov.UserId, visit.Header.BarberId);
+            new AssignBarberRequest { BarberId = gumerov.UserId }));
+        Assert.Equal(gumerov.UserId, visit.Header.BarberId);
 
         // закупщик: товар в списке «к выдаче», приходует партию и выдаёт
         var toIssue = (await purchaser.GetFromJsonAsync<List<ProductToIssueDto>>("/api/stock/to-issue"))!;
@@ -95,21 +95,21 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Client_CannotSeeSomeoneElsesVisit()
     {
         // визит №1 из тестовых данных принадлежит Тихонову
-        var morozova = await factory.ClientAsAsync("morozova.av@yandex.ru");
+        var yusupova = await factory.ClientAsAsync("yusupova.ka@yandex.ru");
 
-        Assert.Equal(HttpStatusCode.NotFound, (await morozova.GetAsync("/api/my/visits/1")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await morozova.GetAsync("/api/visits/1")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await yusupova.GetAsync("/api/my/visits/1")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await yusupova.GetAsync("/api/visits/1")).StatusCode);
     }
 
     [Fact]
     public async Task Barber_CannotTouchOtherBarbersVisit_AndAdminCannotOperate()
     {
-        var admin = await factory.ClientAsAsync("admin@barberpro.ru");
-        var popov = await factory.ClientAsAsync("popov@barberpro.ru");
+        var admin = await factory.ClientAsAsync("dorohov@barberpro.ru");
+        var danilov = await factory.ClientAsAsync("danilov@barberpro.ru");
         var visits = await admin.GetFromJsonAsync<PagedResult<VisitDto>>("/api/visits?size=100");
         var foreign = visits!.Items.First(w => w.BarberId != null && w.Barber != null && !w.Barber.StartsWith("П"));
 
-        var response = await popov.PostAsJsonAsync($"/api/visits/{foreign.VisitId}/status", new StatusRequest { Status = "in_progress" });
+        var response = await danilov.PostAsJsonAsync($"/api/visits/{foreign.VisitId}/status", new StatusRequest { Status = "in_progress" });
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
 
         // админ БД операции только смотрит
@@ -120,7 +120,7 @@ public class WorkflowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Booking_InThePast_Returns422OnField()
     {
-        var client = await factory.ClientAsAsync("novikov.sp@mail.ru");
+        var client = await factory.ClientAsAsync("tikhonov.ae@mail.ru");
 
         var response = await client.PostAsJsonAsync("/api/my/appointments", new AppointmentSaveRequest
         {

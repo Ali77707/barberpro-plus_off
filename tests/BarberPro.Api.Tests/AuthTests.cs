@@ -13,7 +13,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Login_ReturnsTokensAndRoleFromDatabase()
     {
         var response = await factory.CreateClient().PostAsJsonAsync("/api/auth/login",
-            new LoginRequest { Email = "ADMIN@barberpro.ru", Password = ApiFactory.SeedPassword });
+            new LoginRequest { Email = "DOROHOV@barberpro.ru", Password = ApiFactory.SeedPassword });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var auth = await response.Content.ReadFromJsonAsync<AuthResponse>();
@@ -27,7 +27,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Login_WrongPassword_Returns401()
     {
         var response = await factory.CreateClient().PostAsJsonAsync("/api/auth/login",
-            new LoginRequest { Email = "admin@barberpro.ru", Password = "не тот пароль" });
+            new LoginRequest { Email = "dorohov@barberpro.ru", Password = "не тот пароль" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -53,7 +53,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Barber_CannotManageUsers_Returns403()
     {
-        var barber = await factory.ClientAsAsync("sokolov@barberpro.ru");
+        var barber = await factory.ClientAsAsync("gumerov@barberpro.ru");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await barber.GetAsync("/api/users")).StatusCode);
         // а визиты и записи мастеру смотреть можно
@@ -64,7 +64,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Client_CannotSeeStaffData_Returns403()
     {
-        var client = await factory.ClientAsAsync("novikov.sp@mail.ru");
+        var client = await factory.ClientAsAsync("tikhonov.ae@mail.ru");
 
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/visits")).StatusCode);
     }
@@ -72,7 +72,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Receptionist_CannotDeleteClientForever_Returns403()
     {
-        var receptionist = await factory.ClientAsAsync("petrova@barberpro.ru");
+        var receptionist = await factory.ClientAsAsync("romanova@barberpro.ru");
 
         var response = await receptionist.DeleteAsync("/api/clients/5?hard=true");
 
@@ -82,7 +82,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Receptionist_CannotCreateService_Returns403()
     {
-        var receptionist = await factory.ClientAsAsync("petrova@barberpro.ru");
+        var receptionist = await factory.ClientAsAsync("romanova@barberpro.ru");
 
         var response = await receptionist.PostAsJsonAsync("/api/services",
             new ServiceSaveRequest { Name = "Чужая услуга", Category = "Стрижки", DurationMinutes = 30, Price = 1000 });
@@ -95,7 +95,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var api = factory.CreateClient();
         var login = await (await api.PostAsJsonAsync("/api/auth/login",
-            new LoginRequest { Email = "kuznetsov@barberpro.ru", Password = ApiFactory.SeedPassword }))
+            new LoginRequest { Email = "zaharov@barberpro.ru", Password = ApiFactory.SeedPassword }))
             .Content.ReadFromJsonAsync<AuthResponse>();
 
         var first = await api.PostAsJsonAsync("/api/auth/refresh", new RefreshRequest { RefreshToken = login!.RefreshToken });
@@ -110,7 +110,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var api = factory.CreateClient();
         var login = await (await api.PostAsJsonAsync("/api/auth/login",
-            new LoginRequest { Email = "popov@barberpro.ru", Password = ApiFactory.SeedPassword }))
+            new LoginRequest { Email = "danilov@barberpro.ru", Password = ApiFactory.SeedPassword }))
             .Content.ReadFromJsonAsync<AuthResponse>();
 
         await api.PostAsJsonAsync("/api/auth/logout", new RefreshRequest { RefreshToken = login!.RefreshToken });
@@ -143,17 +143,17 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Me_ReturnsCurrentUser()
     {
-        var barber = await factory.ClientAsAsync("vasilyeva@barberpro.ru");
+        var barber = await factory.ClientAsAsync("safina@barberpro.ru");
 
         var me = await barber.GetFromJsonAsync<UserDto>("/api/auth/me");
 
-        Assert.Equal("vasilyeva@barberpro.ru", me!.Email);
+        Assert.Equal("safina@barberpro.ru", me!.Email);
     }
 
     [Fact]
     public async Task Admin_CannotTrashHimself_Returns409()
     {
-        var admin = await factory.ClientAsAsync("admin@barberpro.ru");
+        var admin = await factory.ClientAsAsync("dorohov@barberpro.ru");
 
         var response = await admin.DeleteAsync("/api/users/1");
 
@@ -163,7 +163,7 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Changes_AreAuditedWithAuthor()
     {
-        var admin = await factory.ClientAsAsync("admin@barberpro.ru");
+        var admin = await factory.ClientAsAsync("dorohov@barberpro.ru");
         await admin.PutAsJsonAsync("/api/clients/2", new ClientSaveRequest
         {
             DisplayName = "Юсупова Камила Артёмовна",

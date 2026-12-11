@@ -26,7 +26,7 @@ public class RequestsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, created.StatusCode);
         var id = (await created.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["requestId"];
 
-        var receptionist = await factory.ClientAsAsync("petrova@barberpro.ru");
+        var receptionist = await factory.ClientAsAsync("romanova@barberpro.ru");
         var list = await receptionist.GetFromJsonAsync<PagedResult<BookingRequestDto>>("/api/requests?status=new");
         var request = Assert.Single(list!.Items, r => r.RequestId == id);
         Assert.Equal("Мужская стрижка", request.ServiceName);
@@ -68,11 +68,11 @@ public class RequestsTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Requests_ClientAndGuestCannotRead_AdminCannotProcess()
     {
         Assert.Equal(HttpStatusCode.Unauthorized, (await factory.CreateClient().GetAsync("/api/requests")).StatusCode);
-        var client = await factory.ClientAsAsync("novikov.sp@mail.ru");
+        var client = await factory.ClientAsAsync("tikhonov.ae@mail.ru");
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/requests")).StatusCode);
 
         // админ БД заявки видит, но обрабатывает их администратор приёмной
-        var admin = await factory.ClientAsAsync("admin@barberpro.ru");
+        var admin = await factory.ClientAsAsync("dorohov@barberpro.ru");
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/requests")).StatusCode);
         var process = await admin.PostAsJsonAsync("/api/requests/1/status", new RequestStatusChange { Status = "processing" });
         Assert.Equal(HttpStatusCode.Forbidden, process.StatusCode);
